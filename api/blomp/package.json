@@ -10,12 +10,6 @@
   },
   "dependencies": {
     "ably": "^2.30.0",
-    "firebase-admin": "^14.5.1"
-  },
-  "overrides": {
-    "jwks-rsa": {
-      "jose": "4.15.9"
-    }
+    "firebase-admin": "13.10.0"
   }
 }
-
