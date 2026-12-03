@@ -6,10 +6,16 @@
   "description": "JC CONNECT social networking application",
   "type": "commonjs",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "ably": "^2.30.0",
     "firebase-admin": "^14.5.1"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "4.15.9"
+    }
   }
 }
+
