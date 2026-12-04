@@ -184,10 +184,50 @@ document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click"
   document.getElementById("fund-form").onsubmit=e=>{e.preventDefault();const amount=Number(amountInput.value);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid deposit amount.");return}const coins=Math.floor(amount/selectedCountry.coin);if(coins<1){alert("The amount is too small to purchase one JC Coin.");return}openModal("Payment setup required",`<div class="notice">Your selection is ${money(amount)} for approximately ${coins.toLocaleString()} JC Coins. The payment provider is not connected yet, so no charge has been made and your wallet has not been credited.</div><p class="muted">Once payment integration is completed, this step will open the secure checkout for your country.</p><button class="primary" id="fund-done">Okay</button>`);document.getElementById("fund-done").onclick=closeModal};
  }else{
   openModal("Request a withdrawal",`<p class="muted">Creator withdrawals are paid to your verified bank account.</p>${savedBank?`<div class="notice">Bank: ${savedBank.bank} · ${savedBank.account.slice(-4).padStart(savedBank.account.length,"•")}</div>`:'<div class="notice">Add your bank details in Settings before requesting a withdrawal.</div>'}<form id="withdraw-form">${field("Withdrawal amount ("+selectedCountry.currency+")","amount","number","e.g. 7000")}<label class="form-field">Withdrawal note (optional)<textarea name="note" rows="2" placeholder="Add a note"></textarea></label><div class="form-actions"><button type="button" class="secondary" id="cancel-form">Cancel</button><button class="primary" type="submit">Submit request</button></div></form>`);
-  document.getElementById("withdraw-form").onsubmit=e=>{e.preventDefault();const n=Number(new FormData(e.target).get("amount"));if(!savedBank){alert("Please add your bank details in Settings first.");return}if(!Number.isFinite(n)||n<=0){alert("Enter a valid withdrawal amount.");return}openModal("Withdrawal service unavailable",`<div class="notice">Your request amount is ${money(n)}. We cannot submit or queue a real withdrawal until the wallet ledger, available earnings check, bank verification and admin approval service are connected.</div><p class="muted">No money has been moved and no withdrawal request has been submitted.</p><button class="primary" id="withdraw-info-close">Okay</button>`);document.getElementById("withdraw-info-close").onclick=closeModal;};
- }
- document.getElementById("cancel-form").onclick=closeModal;
-}));
+  
+document.getElementById("fund-form").onsubmit=e=>{
+  e.preventDefault();
+
+  const amount=Number(amountInput.value);
+
+  if(
+    !Number.isSafeInteger(amount)||
+    amount<15||
+    amount>5000000||
+    amount%15!==0
+  ){
+    alert("Enter a whole naira amount that is a multiple of ₦15. Minimum funding is ₦15.");
+    return;
+  }
+
+  preview.textContent="Preparing secure payment...";
+  costPreview.textContent="Connecting to JC CONNECT and Paystack.";
+
+  window.parent.postMessage({
+    type:"JC_WALLET_START_PAYMENT",
+    amount:amount
+  },"https://jc-connect.pages.dev");
+};
+
+if(!window.jcWalletFundingListener){
+  window.jcWalletFundingListener=true;
+
+  window.addEventListener("message",event=>{
+    if(
+      event.origin!=="https://jc-connect.pages.dev"||
+      event.source!==window.parent||
+      !event.data||
+      event.data.type!=="JC_WALLET_PAYMENT_STARTED"
+    )return;
+
+    if(!event.data.success){
+      alert(event.data.error||"Unable to start payment. Please try again.");
+      preview.textContent="Payment could not be started.";
+      costPreview.textContent="Please try again.";
+    }
+  });
+}
+
 document.querySelectorAll("[data-setting]").forEach(b=>b.addEventListener("click",()=>{
  const setting=b.dataset.setting;
  if(setting==="bank"){
