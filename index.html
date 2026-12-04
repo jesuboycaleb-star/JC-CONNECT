@@ -8542,43 +8542,6 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
   if(!frame)return;
 
   const walletOrigin='https://jc-connect.pages.dev';
-  let activeUser=null;
-
-  function send(type,payload){
-    try{
-      frame.contentWindow?.postMessage(
-        {type,...payload},walletOrigin
-      );
-    }catch(e){
-      console.warn('JC Wallet message error:',e);
-    }
-  }
-
-  async function syncWallet(user){
-    activeUser=user||null;
-
-    if(!user){
-      send('JC_WALLET_BALANCE',{status:'error'});
-      return;
-    }
-
-    const displayName=user.displayName||
-      (user.email?user.email.split('@')[0]:'JC Member');
-
-    send('JC_CONNECT_ACCOUNT',{displayName});
-
-    const fb=window.jcFirebase;
-
-
-<script id="jc-wallet-parent-bridge-v1">
-(function(){
-  if(window.jcWalletBridgeV1)return;
-  window.jcWalletBridgeV1=true;
-
-  const frame=document.getElementById('jcWalletFrame');
-  if(!frame)return;
-
-  const walletOrigin='https://jc-connect.pages.dev';
   const walletApi='https://jc-connect-pi.vercel.app/api/wallet/init';
 
   let activeUser=null;
