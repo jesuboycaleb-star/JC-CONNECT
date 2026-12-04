@@ -8632,6 +8632,114 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
       send('JC_WALLET_BALANCE',{status:'error'});
     }
   }
+  
+  // Secure Paystack communication with the wallet iframe.
+  window.addEventListener('message', async (event) => {
+    if (
+      event.origin !== walletOrigin ||
+      event.source !== frame.contentWindow ||
+      !event.data
+    ) return;
+
+    const user = activeUser;
+    if (!user) {
+      send('JC_WALLET_PAYMENT_STARTED', {
+        success: false,
+        error: 'Please sign in to JC CONNECT first.'
+      });
+      return;
+    }
+
+    try {
+      const idToken = await user.getIdToken(true);
+
+      if (event.data.type === 'JC_WALLET_START_PAYMENT') {
+        const amount = Number(event.data.amount);
+
+        if (
+          !Number.isSafeInteger(amount) ||
+          amount < 15 ||
+          amount > 5000000 ||
+          amount % 15 !== 0
+        ) {
+          send('JC_WALLET_PAYMENT_STARTED', {
+            success: false,
+            error: 'Invalid funding amount.'
+          });
+          return;
+        }
+
+        const response = await fetch(
+          'https://jc-connect-pi.vercel.app/api/wallet/fund',
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + idToken,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ amount })
+          }
+        );
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.success) {
+          send('JC_WALLET_PAYMENT_STARTED', {
+            success: false,
+            error: result.error || 'Could not start payment.'
+          });
+          return;
+        }
+
+        send('JC_WALLET_PAYMENT_STARTED', {
+          success: true,
+          authorization_url: result.authorization_url
+        });
+      }
+
+      if (event.data.type === 'JC_WALLET_VERIFY_PAYMENT') {
+        const reference = String(event.data.reference || '');
+
+        if (!/^JCW_[a-f0-9]{32}$/i.test(reference)) return;
+
+        const response = await fetch(
+          'https://jc-connect-pi.vercel.app/api/wallet/verify',
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + idToken,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reference })
+          }
+        );
+
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.success) {
+          await syncWallet(user);
+
+          send('JC_WALLET_PAYMENT_RESULT', {
+            success: true,
+            coins: Number(result.coins || 0)
+          });
+        } else {
+          send('JC_WALLET_PAYMENT_RESULT', {
+            success: false,
+            error: result.error || 'Payment verification is pending.'
+          });
+        }
+      }
+    } catch (error) {
+      console.error('JC Wallet payment bridge error:', error);
+
+      send('JC_WALLET_PAYMENT_STARTED', {
+        success: false,
+        error: 'Connection problem. Please try again.'
+      });
+    }
+  });
+  
 
   frame.addEventListener('load',()=>{
     const user=window.jcFirebase?.auth?.currentUser;
