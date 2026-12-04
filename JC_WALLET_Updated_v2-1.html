@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#326cf4">
+<title>JC WALLET</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--panel2:#eef3ff;--text:#182230;--muted:#687386;--gold:#326cf4;--line:#e5eaf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{width:min(100%,500px);min-height:100vh;margin:auto;padding:20px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center}
+.mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#326cf4;color:white;font-weight:950;font-size:19px}
+.brand b{letter-spacing:1.5px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:3px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--gold);font-size:19px}
+h1{font-size:26px;margin:0 0 5px}
+h2{font-size:18px;margin:0}
+.muted{color:var(--muted);font-size:13px}
+.balance{padding:22px;border-radius:23px;background:linear-gradient(135deg,#326cf4,#1749c6 70%);border:1px solid rgba(23,105,210,.2);margin:18px 0;color:white}
+.balance label{color:#e3efff;font-size:13px}
+.amount{font-size:36px;font-weight:850;margin:7px 0 12px}
+.coins{color:#eaf3ff;font-weight:700}
+.split{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.25);margin-top:17px;padding-top:13px;font-size:12px;color:#e3efff}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0 26px}
+.action{border:1px solid var(--line);border-radius:15px;background:var(--panel);color:#142b4d;padding:14px 5px;font-weight:650;font-size:12px}
+.action span{display:block;font-size:21px;margin-bottom:7px;color:var(--gold)}
+.view{display:none}
+.view.active{display:block}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+.pill{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 12px;border-radius:20px;font-size:11px}
+.pill.active{background:var(--gold);color:white;border-color:var(--gold);font-weight:750}
+.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gift{background:linear-gradient(145deg,#fff,#edf4ff);border:1px solid var(--line);border-radius:17px;padding:13px;text-align:center;min-width:0}
+.gift .emoji{font-size:34px;line-height:1.4}
+.gift b{display:block;font-size:13px;margin:4px 0}
+.price{color:#1769d2;font-size:12px;font-weight:750}
+.anim{font-size:10px;color:#5279a8;line-height:1.4;margin-top:6px}
+.empty{padding:28px 15px;text-align:center;border:1px dashed rgba(23,75,135,.22);border-radius:16px;color:var(--muted);background:rgba(255,255,255,.8)}
+.empty .symbol{font-size:28px;margin-bottom:8px}
+.empty b{display:block;color:#17365f;font-size:14px;margin-bottom:6px}
+.empty p{font-size:12px;line-height:1.5;margin:0}
+.rowcard{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:9px 0}
+.rowcard strong{font-size:13px}
+.rowcard p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.notice{padding:12px;border-radius:12px;background:#eaf3ff;border:1px solid #c7dcfa;color:#24558d;font-size:11px;line-height:1.5;margin-top:15px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,500px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(255,255,255,.97);backdrop-filter:blur(15px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:4}
+.navbtn{border:0;background:none;color:#6b82a2;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 1px;min-width:0}
+.navbtn .ico{font-size:18px}
+.navbtn span:last-child{white-space:nowrap}
+.navbtn.active{color:var(--gold)}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,45,85,.45);z-index:10;align-items:flex-end;justify-content:center;overflow:auto}
+.modal.open{display:flex}
+.sheet{width:min(100%,500px);background:white;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px 18px 30px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 10px}
+.close{float:right;border:0;background:none;color:#142b4d;font-size:22px}
+.balance-stack{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0 22px}
+.balance-tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px}
+.balance-tile small{display:block;color:var(--muted);font-size:11px}
+.balance-tile strong{display:block;font-size:19px;margin-top:5px}
+.balance-tile p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.feature-tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0;font:inherit;text-align:left;color:var(--text)}
+.feature-tile b{display:block;font-size:13px}
+.feature-tile p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.section-kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:750;margin:22px 0 9px}
+.primary{border:0;border-radius:12px;padding:13px 16px;background:#326cf4;color:white;font-weight:750;width:100%;cursor:pointer}
+.secondary{background:#edf4ff;color:#1769d2;border:1px solid #d6e5fb;border-radius:12px;padding:13px;font-weight:700}
+.form-field{display:block;margin:14px 0;color:#526780;font-size:13px;font-weight:650}
+.form-field input,.form-field select,.form-field textarea{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #d8e2f0;border-radius:12px;background:white;color:#183253;font:inherit;font-size:15px}
+.form-actions{display:flex;gap:10px;margin-top:18px}
+.form-actions button{flex:1}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #e8eef6;color:#183253}
+.switch-row input{width:22px;height:22px;accent-color:#1769d2}
+.legal-copy{font-size:13px;line-height:1.65;color:#526780}
+.legal-copy h4{color:#183253;margin:15px 0 5px}
+.settings-card{cursor:pointer}
+@media(min-width:520px){
+ body{padding:18px 0}
+ .app{border:1px solid var(--line);border-radius:26px;background:rgba(255,255,255,.8);min-height:calc(100vh - 36px)}
+ nav{bottom:18px;border-radius:0 0 25px 25px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="brand"><div class="mark">JC</div><div><b style="color:#326cf4">JC WALLET</b><small>POWERED BY JC CONNECT</small></div></div>
+ <button class="avatar" data-open="profile" aria-label="Open profile">♙</button>
+</header>
+
+<section id="wallet" class="view active">
+ <p class="muted">Welcome to your wallet</p><h1>My Wallet</h1>
+ <div id="jcWalletConnectionStatus" role="status" class="notice">Connecting to your JC CONNECT account…</div>
+ <div class="rowcard">
+  <label class="form-field" style="margin:0">Your country
+   <select id="country-select" aria-label="Choose your country"></select>
+  </label>
+  <p id="country-price-note" class="muted">Nigeria launch pricing: ₦15 per JC Coin. Other countries coming soon.</p>
+ </div>
+ <div class="balance">
+  <label>Wallet value</label><div class="amount">₦0.00</div>
+  <div class="coins">🟡 0 Coins</div>
+  <div class="split"><span>Creator share: 70%</span><span>JC platform: 30%</span></div>
+  <div class="split"><span>Local coin price</span><strong id="dashboard-coin-price">₦15 / coin</strong></div>
+ </div>
+ <div class="balance-stack">
+  <div class="balance-tile"><small>🟡 JC Coins · For sending gifts</small><strong id="coin-tile">0 Coins</strong><p>Spendable gift coins.</p></div>
+  <div class="balance-tile"><small>🎁 Creator Earnings · 70% share</small><strong id="creator-tile">₦0.00</strong><p>Creator revenue after confirmed gifts and checks.</p></div>
+  <div class="balance-tile"><small>📣 Advertising Balance</small><strong id="advertising-tile">₦0.00</strong><p>Separate funds reserved for future promotions.</p></div>
+ </div>
+ <div class="actions">
+  <button class="action" data-action="fund"><span>＋</span>Fund Wallet</button>
+  <button class="action" data-action="withdraw"><span>↗</span>Withdraw</button>
+  <button class="action" data-open="gifts"><span>🎁</span>Gift Store</button>
+ </div>
+ <div class="section-title"><h2>Wallet overview</h2></div>
+ <div class="rowcard"><strong>🎁 Gift Store</strong><p>Browse 42 gifts across five categories.</p></div>
+ <div class="rowcard"><strong>◷ Transaction History</strong><p>View confirmed wallet activity.</p><button class="secondary" data-open="history" style="margin-top:10px">View history</button></div>
+ <div class="notice">Wallet funding is connected to the JC CONNECT payment service. Coins are credited only after server-side Paystack verification. Test Mode only.</div>
+</section>
+
+<section id="gifts" class="view">
+ <div class="section-title"><div><h1>Gift Store</h1><div class="muted">Explore 42 JC gifts</div></div></div>
+ <div class="tabs" id="gift-tabs"></div>
+ <div class="gift-grid" id="gift-grid"></div>
+ <div class="notice">Gift catalogue preview. Sending gifts and deducting coins are not activated yet.</div>
+</section>
+
+<section id="history" class="view">
+ <h1>Transaction History</h1><p class="muted">Your wallet activity in one place.</p>
+ <div class="tabs" id="history-filters">
+  <button class="pill active" data-history-filter="all">All</button>
+  <button class="pill" data-history-filter="funding">Funding</button>
+  <button class="pill" data-history-filter="gifts">Gifts</button>
+  <button class="pill" data-history-filter="withdrawals">Withdrawals</button>
+ </div>
+ <div id="history-list"><div class="empty"><div class="symbol">◷</div><b>No transactions yet</b><p>Verified records will appear here when the history reader is connected.</p></div></div>
+</section>
+
+<section id="profile" class="view">
+ <h1>My Profile</h1><p class="muted">Your JC WALLET account details.</p>
+ <div class="rowcard"><strong>♙ Account profile</strong><p id="profile-name">Your JC CONNECT account details will appear here after sign-in.</p></div>
+ <div class="rowcard">
+  <strong>🔗 JC CONNECT account</strong>
+  <p id="jc-connect-link-status">Waiting for your signed-in JC CONNECT account.</p>
+  <a href="https://jc-connect.pages.dev/" target="_blank" rel="noopener" class="primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px">Open JC CONNECT</a>
+ </div>
+ <button class="primary" data-open="settings">Open Settings</button>
+</section>
+
+<section id="settings" class="view">
+ <h1>Settings</h1><p class="muted">Manage your wallet preferences and account protection.</p>
+ <div class="rowcard settings-card" data-setting="security"><strong>🔐 Security & account protection</strong><p>Sign-in protection, PIN, verification and session security.</p></div>
+ <div class="rowcard settings-card" data-setting="bank"><strong>🏦 Bank account details</strong><p>Bank account information for future eligible withdrawals.</p></div>
+ <div class="rowcard settings-card" data-setting="notifications"><strong>🔔 Notification preferences</strong><p>Choose your wallet activity alerts.</p></div>
+ <div class="rowcard settings-card" data-setting="legal"><strong>📄 Terms of service & privacy notice</strong><p>Review wallet usage rules and privacy.</p></div>
+</section>
+
+<section id="creator" class="view">
+ <h1>Creator Centre</h1><p class="muted">Creator earnings and performance from JC CONNECT.</p>
+ <div class="balance"><label>Available creator earnings</label><div class="amount" id="creator-earnings">₦0.00</div><div class="coins">70% share of confirmed gifts received</div><div class="split"><span>Withdrawal status</span><strong>Not activated</strong></div></div>
+ <div class="tabs" id="creator-periods"><button class="pill active" data-period="daily">Today</button><button class="pill" data-period="weekly">7 days</button><button class="pill" data-period="monthly">30 days</button></div>
+ <div class="balance-stack">
+  <div class="balance-tile"><small>▶ Video views</small><strong>—</strong><p>Verified views from your content.</p></div>
+  <div class="balance-tile"><small>❤️ Engagement</small><strong>—</strong><p>Likes, comments and shares.</p></div>
+  <div class="balance-tile"><small>🎁 Gift earnings</small><strong id="creator-gifts">₦0.00</strong><p>Your 70% creator share.</p></div>
+  <div class="balance-tile"><small>👥 Audience growth</small><strong>—</strong><p>New followers in this period.</p></div>
+ </div>
+ <div class="section-title"><h2>Creator tools</h2></div>
+ <div class="feature-grid">
+  <button class="feature-tile" data-creator-open="history"><b>💰 Earnings history</b><p>Review gift and payout records.</p></button>
+  <button class="feature-tile" data-creator-open="gifts"><b>🎁 Gift activity</b><p>Explore gifts and revenue share.</p></button>
+  <button class="feature-tile" data-creator-action="content"><b>📹 Content performance</b><p>Creator analytics.</p></button>
+  <button class="feature-tile" data-creator-action="audience"><b>👥 Audience insights</b><p>Audience growth.</p></button>
+  <button class="feature-tile" data-creator-action="live"><b>🔴 Live gifts</b><p>Live gift activity.</p></button>
+  <button class="feature-tile" data-creator-action="payout"><b>🏦 Payout settings</b><p>Withdrawal destination.</p></button>
+ </div>
+ <div class="notice" id="creator-status">Verified creator analytics are not connected yet. No sample statistics are displayed.</div>
+</section>
+
+<section id="business" class="view">
+ <h1>Business Centre</h1><p class="muted">Tools for brands and businesses on JC CONNECT.</p>
+ <div class="balance-tile"><small>📣 Advertising Balance</small><strong>₦0.00</strong><p>Separate from gift coins and creator earnings.</p></div>
+ <div class="section-kicker">Business tools · Coming in a future upgrade</div>
+ <div class="feature-grid">
+  <div class="feature-tile"><b>🏢 Business account</b><p>Business profile management.</p></div>
+  <div class="feature-tile"><b>📢 Promote content</b><p>Paid promotions after review.</p></div>
+  <div class="feature-tile"><b>🎯 Campaign manager</b><p>Create and monitor campaigns.</p></div>
+  <div class="feature-tile"><b>📊 Campaign analytics</b><p>Reach and engagement reports.</p></div>
+ </div>
+ <div class="notice">Business payments and advertising are not active.</div>
+</section>
+</main>
+
+<nav aria-label="Wallet navigation">
+ <button class="navbtn active" data-view="wallet"><span class="ico">▣</span><span>Wallet</span></button>
+ <button class="navbtn" data-view="gifts"><span class="ico">🎁</span><span>Gifts</span></button>
+ <button class="navbtn" data-view="creator"><span class="ico">📈</span><span>Creator</span></button>
+ <button class="navbtn" data-view="business"><span class="ico">🏢</span><span>Business</span></button>
+ <button class="navbtn" data-view="history"><span class="ico">◷</span><span>History</span></button>
+ <button class="navbtn" data-view="profile"><span class="ico">♙</span><span>Profile</span></button>
+</nav>
+
+<div class="modal" id="modal">
+ <div class="sheet">
+  <button class="close" id="close-modal">×</button>
+  <h3 id="modal-title">JC WALLET</h3>
+  <div id="modal-content"></div>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+const countryPricing=[
+ {country:"Nigeria",code:"NG",currency:"NGN",symbol:"₦",coin:15,decimals:0},
+ {country:"United States",code:"US",currency:"USD",symbol:"$",coin:0.05,decimals:2},
+ {country:"United Kingdom",code:"GB",currency:"GBP",symbol:"£",coin:0.04,decimals:2},
+ {country:"Ghana",code:"GH",currency:"GHS",symbol:"GH₵",coin:0.50,decimals:2},
+ {country:"South Africa",code:"ZA",currency:"ZAR",symbol:"R",coin:0.90,decimals:2},
+ {country:"Kenya",code:"KE",currency:"KES",symbol:"KSh",coin:6,decimals:0},
+ {country:"Canada",code:"CA",currency:"CAD",symbol:"C$",coin:0.07,decimals:2},
+ {country:"Australia",code:"AU",currency:"AUD",symbol:"A$",coin:0.08,decimals:2},
+ {country:"India",code:"IN",currency:"INR",symbol:"₹",coin:4,decimals:0}
+];
+let selectedCountry=countryPricing[0];
+let savedBank=null;
+let activeGiftCategory="All";
+
+const gifts=[
+["Rose","🌹",5,"Popular"],["Heart","❤️",10,"Popular"],["Coffee","☕",15,"Popular"],["Chocolate","🍫",20,"Popular"],["Love Letter","💌",25,"Popular"],["Teddy Bear","🧸",30,"Popular"],["Bouquet","💐",40,"Popular"],["Crown","👑",50,"Popular"],["Diamond","💎",100,"Popular"],
+["Star","⭐",5,"Celebration"],["Confetti","🎉",10,"Celebration"],["Balloon","🎈",15,"Celebration"],["Cake","🎂",25,"Celebration"],["Fireworks","🎆",40,"Celebration"],["Trophy","🏆",60,"Celebration"],["Medal","🏅",75,"Celebration"],["Champagne Pop","🍾",100,"Celebration"],
+["Music Note","🎵",5,"Music"],["Headphones","🎧",15,"Music"],["Microphone","🎤",25,"Music"],["Guitar","🎸",40,"Music"],["Drum","🥁",50,"Music"],["DJ Set","🎛️",75,"Music"],["Disco Ball","🪩",100,"Music"],
+["Coffee Cup","🥤",5,"Everyday"],["Pizza","🍕",10,"Everyday"],["Burger","🍔",15,"Everyday"],["Ice Cream","🍦",20,"Everyday"],["Pizza Box","🍱",25,"Everyday"],["Sneakers","👟",35,"Everyday"],["Camera","📸",45,"Everyday"],["Rocket","🚀",60,"Everyday"],
+["Sports Car","🏎️",100,"Premium"],["Yacht","🛥️",150,"Premium"],["Private Jet","✈️",200,"Premium"],["Castle","🏰",250,"Premium"],["Planet","🪐",300,"Premium"],["Lion","🦁",400,"Premium"],["Phoenix","🔥",500,"Premium"],["Universe","🌌",750,"Premium"],["Galaxy","🌠",1000,"Premium"],["Legend","🐉",1500,"Premium"]
+];
+
+const modal=document.getElementById("modal");
+const modalTitle=document.getElementById("modal-title");
+const modalContent=document.getElementById("modal-content");
+
+function openModal(title,html){
+ modalTitle.textContent=title;
+ modalContent.innerHTML=html;
+ modal.classList.add("open");
+}
+function closeModal(){modal.classList.remove("open");}
+function money(value){
+ return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function showView(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function field(label,name,type,placeholder){
+ return `<label class="form-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder||""}" required></label>`;
+}
+
+function initCountrySelector(){
+ const select=document.getElementById("country-select");
+ select.innerHTML="";
+ countryPricing.forEach(country=>{
+  const option=document.createElement("option");
+  option.value=country.code;
+  option.textContent=country.code==="NG"?country.country+" — Available":country.country+" — Coming Soon";
+  if(country.code!=="NG")option.disabled=true;
+  select.appendChild(option);
+ });
+ select.value="NG";
+ updateCountryDisplay();
+ select.addEventListener("change",()=>{
+  if(select.value!=="NG"){
+   select.value="NG";
+   alert("JC WALLET funding is currently available in Nigeria only. Other countries are coming soon.");
+  }
+ });
+}
+function updateCountryDisplay(){
+ document.getElementById("country-price-note").textContent="Nigeria launch price: ₦15 per JC Coin. Other countries coming soon.";
+ document.getElementById("dashboard-coin-price").textContent="₦15 / coin";
+}
+
+function renderGiftTabs(){
+ const categories=["All","Popular","Celebration","Music","Everyday","Premium"];
+ document.getElementById("gift-tabs").innerHTML=categories.map(category=>
+  `<button class="pill ${category===activeGiftCategory?"active":""}" data-gift-category="${category}">${category}</button>`
+ ).join("");
+}
+function renderGifts(){
+ const list=activeGiftCategory==="All"?gifts:gifts.filter(g=>g[3]===activeGiftCategory);
+ document.getElementById("gift-grid").innerHTML=list.map(g=>
+  `<div class="gift"><div class="emoji">${g[1]}</div><b>${g[0]}</b><div class="price">${g[2].toLocaleString()} JC Coins</div><div class="anim">Gift preview · Sending not active</div></div>`
+ ).join("");
+}
+document.getElementById("gift-tabs").addEventListener("click",event=>{
+ const button=event.target.closest("[data-gift-category]");
+ if(!button)return;
+ activeGiftCategory=button.dataset.giftCategory;
+ renderGiftTabs();
+ renderGifts();
+});
+
+document.addEventListener("click",event=>{
+ const nav=event.target.closest("[data-view]");
+ if(nav){showView(nav.dataset.view);return;}
+ const open=event.target.closest("[data-open]");
+ if(open){showView(open.dataset.open);return;}
+ if(event.target.id==="close-modal"||event.target.id==="cancel-form"){closeModal();return;}
+ if(event.target===modal)closeModal();
+});
+
+document.querySelectorAll("[data-action]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const action=button.dataset.action;
+
+  if(action==="fund"){
+   if(selectedCountry.code!=="NG"){
+    alert("JC WALLET funding is currently available in Nigeria only.");
+    return;
+   }
+
+   openModal("Add money to JC WALLET",`
+    <p class="muted">Nigeria · ₦15 per JC Coin. Select a package or enter your deposit amount.</p>
+    <form id="fund-form">
+     <label class="form-field">Choose a quick amount
+      <select id="fund-preset">
+       <option value="">Select a package</option>
+       <option value="100">100 coins — ₦1,500</option>
+       <option value="500">500 coins — ₦7,500</option>
+       <option value="1000">1,000 coins — ₦15,000</option>
+       <option value="5000">5,000 coins — ₦75,000</option>
+       <option value="10000">10,000 coins — ₦150,000</option>
+      </select>
+     </label>
+     <label class="form-field">Amount to deposit (NGN)
+      <input id="fund-amount" name="amount" type="number" min="15" max="5000000" step="15" placeholder="Enter amount in naira" required>
+     </label>
+     <div class="rowcard">
+      <strong id="fund-preview">You will receive 0 JC Coins</strong>
+      <p id="fund-cost-preview">Enter an amount to calculate your coins.</p>
+     </div>
+     <div class="notice">You will be redirected to Paystack's secure checkout. Your wallet will only be credited after the server verifies successful payment. Test Mode only.</div>
+     <div class="form-actions">
+      <button type="button" class="secondary" id="cancel-form">Cancel</button>
+      <button class="primary" type="submit" id="fund-submit">Continue to Paystack</button>
+     </div>
+    </form>
+   `);
+
+   const amountInput=document.getElementById("fund-amount");
+   const preset=document.getElementById("fund-preset");
+   const preview=document.getElementById("fund-preview");
+   const costPreview=document.getElementById("fund-cost-preview");
+   const submit=document.getElementById("fund-submit");
+
+   function updatePreview(){
+    const amount=Number(amountInput.value||0);
+    const valid=Number.isSafeInteger(amount)&&amount>=15&&amount<=5000000&&amount%15===0;
+    preview.textContent="You will receive "+(valid?Math.floor(amount/15).toLocaleString("en-NG"):0)+" JC Coins";
+    costPreview.textContent=valid?"Deposit amount: ₦"+amount.toLocaleString("en-NG"):"Enter a whole naira amount in multiples of ₦15.";
+   }
+   preset.addEventListener("change",()=>{
+    if(preset.value)amountInput.value=Number(preset.value)*15;
+    updatePreview();
+   });
+   amountInput.addEventListener("input",()=>{
+    preset.value="";
+    updatePreview();
+   });
+
+   document.getElementById("fund-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    const amount=Number(amountInput.value);
+    if(!Number.isSafeInteger(amount)||amount<15||amount>5000000||amount%15!==0){
+     alert("Enter a whole naira amount that is a multiple of ₦15. Minimum funding is ₦15.");
+     return;
+    }
+    submit.disabled=true;
+    submit.textContent="Connecting securely…";
+    preview.textContent="Preparing secure payment…";
+    costPreview.textContent="Connecting to JC CONNECT and Paystack.";
+    window.parent.postMessage({type:"JC_WALLET_START_PAYMENT",amount:amount},"https://jc-connect.pages.dev");
+    setTimeout(()=>{
+     if(document.getElementById("fund-submit")){
+      document.getElementById("fund-submit").disabled=false;
+      document.getElementById("fund-submit").textContent="Try again";
+     }
+    },12000);
+   });
+   return;
+  }
+
+  if(action==="withdraw"){
+   openModal("Request a withdrawal",`
+    <p class="muted">Creator withdrawals are not active yet.</p>
+    ${savedBank?`<div class="notice">Saved for this session: ${savedBank.bank} · account ending ${savedBank.account.slice(-4)}</div>`:`<div class="notice">Add bank details in Settings when secure bank verification becomes available.</div>`}
+    <form id="withdraw-form">
+     ${field("Withdrawal amount (NGN)","amount","number","e.g. 7000")}
+     <label class="form-field">Withdrawal note (optional)<textarea name="note" rows="2" placeholder="Add a note"></textarea></label>
+     <div class="notice">No withdrawal will be submitted and no money will be deducted.</div>
+     <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Cancel</button><button class="primary" type="submit">Continue</button></div>
+    </form>
+   `);
+   document.getElementById("withdraw-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    alert("Creator withdrawals are not active yet. No money has been deducted.");
+    closeModal();
+   });
+  }
+ });
+});
+
+window.addEventListener("message",event=>{
+ if(event.source!==window.parent||event.origin!=="https://jc-connect.pages.dev"||!event.data)return;
+
+ if(event.data.type==="JC_CONNECT_ACCOUNT"){
+  const name=event.data.displayName||"JC CONNECT member";
+  document.getElementById("profile-name").textContent="Signed in as "+name;
+  document.getElementById("jc-connect-link-status").textContent="Connected to your JC CONNECT account.";
+ }
+
+ if(event.data.type==="JC_WALLET_PAYMENT_STARTED"){
+  if(!event.data.success){
+   alert(event.data.error||"Unable to start payment. Please try again.");
+   const preview=document.getElementById("fund-preview");
+   const cost=document.getElementById("fund-cost-preview");
+   if(preview)preview.textContent="Payment could not be started.";
+   if(cost)cost.textContent="Please try again.";
+  }
+ }
+
+ if(event.data.type==="JC_WALLET_PAYMENT_RESULT"){
+  if(event.data.success){
+   alert("Payment verified. Your wallet balance is being refreshed.");
+  }else{
+   alert(event.data.error||"Payment has not been confirmed. Do not pay again until you check your transaction.");
+  }
+ }
+
+ if(event.data.type==="JC_WALLET_BALANCE"){
+  const status=document.getElementById("jcWalletConnectionStatus");
+  const amount=document.querySelector("#wallet .amount");
+  const coins=document.querySelector("#wallet .coins");
+  const data=event.data.data;
+
+  if(event.data.status==="missing"){
+   status.textContent="Your JC WALLET account has not been initialized yet. Please contact support before funding.";
+   amount.textContent="Not initialized";
+   coins.textContent="Wallet setup pending";
+   return;
+  }
+  if(event.data.status==="error"){
+   status.textContent="Could not load your wallet. Please try again later.";
+   return;
+  }
+  if(!data)return;
+
+  const coinBalance=Number(data.coinBalance??0);
+  const creatorEarnings=Number(data.creatorEarningsNaira??0);
+  const advertisingBalance=Number(data.advertisingBalanceNaira??0);
+
+  amount.textContent=money(coinBalance*15);
+  coins.textContent="🟡 "+coinBalance.toLocaleString("en-NG")+" Coins";
+  document.getElementById("coin-tile").textContent=coinBalance.toLocaleString("en-NG")+" Coins";
+  document.getElementById("creator-tile").textContent=money(creatorEarnings);
+  document.getElementById("advertising-tile").textContent=money(advertisingBalance);
+  document.getElementById("creator-earnings").textContent=money(creatorEarnings);
+  document.getElementById("creator-gifts").textContent=money(creatorEarnings);
+  status.textContent="Connected to your JC CONNECT account. Wallet balances are being read from Firestore.";
+ }
+});
+
+document.querySelectorAll("[data-setting]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const setting=button.dataset.setting;
+
+  if(setting==="bank"){
+   openModal("Bank account details",`
+    <p class="muted">Use an account in your own name. This preview does not securely save or verify bank details.</p>
+    <form id="bank-form">
+     <label class="form-field">Bank name
+      <select name="bank" required>
+       <option value="">Select bank</option>
+       ${["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank","Globus Bank","Guaranty Trust Bank","Keystone Bank","Kuda","Moniepoint","Opay","Polaris Bank","Stanbic IBTC","Standard Chartered","Sterling Bank","Union Bank","United Bank for Africa","Unity Bank","Wema Bank","Zenith Bank"].map(x=>`<option>${x}</option>`).join("")}
+      </select>
+     </label>
+     ${field("Account number","account","text","10-digit account number")}
+     ${field("Account name","holder","text","Name on bank account")}
+     <div class="notice">Bank-name verification and secure saving are not connected. Do not rely on this preview for withdrawals.</div>
+     <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Cancel</button><button type="submit" class="primary">Check format</button></div>
+    </form>
+   `);
+   document.getElementById("bank-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(event.target));
+    if(!/^\d{10}$/.test(data.account)){
+     alert("Enter a valid 10-digit account number.");
+     return;
+    }
+    savedBank=data;
+    alert("Basic format check passed. Bank ownership and account details have NOT been verified or securely saved.");
+    closeModal();
+   });
+  }
+
+  else if(setting==="notifications"){
+   openModal("Notification preferences",`
+    <p class="muted">Choose wallet alerts for this session.</p>
+    <form id="notify-form">
+     ${[["funding","Funding confirmations"],["gifts","Gifts sent and received"],["withdrawals","Withdrawal updates"],["security","Security and sign-in alerts"],["promotions","JC WALLET news and offers"]].map(([n,t])=>`<label class="switch-row">${t}<input type="checkbox" name="${n}" ${n==="security"?"checked":""}></label>`).join("")}
+     <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Close</button><button type="submit" class="primary">Save choices</button></div>
+    </form>
+   `);
+   document.getElementById("notify-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    alert("Notification choices selected for this session. Persistent notifications are not connected yet.");
+    closeModal();
+   });
+  }
+
+  else if(setting==="security"){
+   openModal("Security & account protection",`
+    <div class="legal-copy">
+     <h4>Recommended wallet protections</h4>
+     <ul>
+      <li>Use your verified JC CONNECT account.</li>
+      <li>Never share your password or transaction PIN.</li>
+      <li>Require re-authentication for sensitive financial actions.</li>
+      <li>Verify email and phone before enabling financial features.</li>
+      <li>Keep payment secret keys on the server only.</li>
+      <li>Verify every payment server-side before crediting coins.</li>
+      <li>Prevent duplicate payment references.</li>
+      <li>Keep transaction records and security logs.</li>
+     </ul>
+     <h4>Transaction PIN</h4>
+     <p>PIN setup is not active. It requires secure server-side hashing and verification.</p>
+     <h4>Important</h4>
+     <p>This screen is informational. It does not activate security controls by itself.</p>
+    </div>
+    <button class="primary" id="security-close">Close</button>
+   `);
+   document.getElementById("security-close").onclick=closeModal;
+  }
+
+  else{
+   openModal("Terms of service & privacy",`
+    <div class="legal-copy">
+     <p><b>JC WALLET — Terms of Service and Privacy Notice</b><br>Draft effective date: 4 December 2026</p>
+     <h4>1. Service</h4><p>JC WALLET is intended to provide wallet balances, coin funding, creator earnings, gifts and eligible withdrawals for registered users.</p>
+     <h4>2. Wallet coins and value</h4><p>For the Nigeria launch, 1 JC Coin is priced at ₦15. Other countries are coming soon. The applicable price must be shown before a purchase.</p>
+     <h4>3. Funding and payments</h4><p>Funding is subject to payment-provider authorisation and server-side verification. A screenshot or browser message is not proof of payment. Coins must not be credited until the provider confirms the transaction.</p>
+     <h4>4. Gifts and creator earnings</h4><p>The intended revenue allocation is 70% to the creator and 30% to JC WALLET after a gift transfer is securely confirmed. Gift sending is not active in this version.</p>
+     <h4>5. Withdrawals</h4><p>Withdrawals are not active. Future withdrawals may require identity checks, a verified bank account, minimum balances and administrative review.</p>
+     <h4>6. Account security</h4><p>Users are responsible for protecting their sign-in credentials and reporting suspected unauthorised access.</p>
+     <h4>7. Privacy</h4><p>Wallet information may include account identifiers, transaction records, gift activity, bank details and security logs. This information must be protected and used only for legitimate service operations.</p>
+     <h4>8. Data sharing</h4><p>Relevant information may be shared with payment providers and service providers only where needed to deliver the service, prevent fraud or comply with law.</p>
+     <h4>9. Prohibited conduct</h4><p>Users must not manipulate balances, interfere with payment flows, or engage in fraud or unlawful activity.</p>
+     <h4>10. Changes and support</h4><p>These terms require final legal review and verified operator, support and complaint details before public launch.</p>
+     <h4>11. Important notice</h4><p>This is a draft product notice, not legal advice or a final legally reviewed policy.</p>
+    </div>
+    <button class="primary" id="legal-close">I have read this</button>
+   `);
+   document.getElementById("legal-close").onclick=closeModal;
+  }
+ });
+});
+
+document.querySelectorAll("[data-history-filter]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
+  const list=document.getElementById("history-list");
+  list.innerHTML='<div class="empty"><div class="symbol">◷</div><b>No records available here yet</b><p>Only verified wallet ledger records should appear in transaction history.</p></div>';
+ });
+});
+
+document.querySelectorAll("[data-creator-open]").forEach(button=>{
+ button.addEventListener("click",()=>showView(button.dataset.creatorOpen));
+});
+document.querySelectorAll("[data-creator-action]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const names={content:"Content performance",audience:"Audience insights",live:"Live gift activity",payout:"Payout settings"};
+  openModal(names[button.dataset.creatorAction],`
+   <p class="muted">This tool is awaiting its verified JC CONNECT data connection.</p>
+   <div class="notice">No sample figures or fake transactions are displayed.</div>
+   <button class="primary" id="creator-action-close">Close</button>
+  `);
+  document.getElementById("creator-action-close").onclick=closeModal;
+ });
+});
+document.querySelectorAll("[data-period]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-period]").forEach(item=>item.classList.toggle("active",item===button));
+  document.getElementById("creator-status").textContent="Showing "+button.textContent+". Verified creator analytics are not connected yet.";
+ });
+});
+
+initCountrySelector();
+renderGiftTabs();
+renderGifts();
+</script>
+</body>
+</html>
