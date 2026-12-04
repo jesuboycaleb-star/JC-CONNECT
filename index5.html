@@ -5052,13 +5052,26 @@ if($('searchBtn')) $('searchBtn').onclick=()=>{nav('explorePage');$('exploreSear
   $('notificationsPanel').classList.toggle('show');
 };
 
-// Calls are intentionally not simulated. A real two-device call requires
-// authenticated WebRTC signalling and ICE/STUN/TURN configuration.
-function jcExplainCalls() {
-  alert('Voice and video calling are not connected yet. The demo incoming-call screen has been removed. Real calls need a secure call-signalling service and WebRTC network configuration.');
-}
-$('voiceCallBtn')?.addEventListener('click', jcExplainCalls);
-$('videoCallBtn')?.addEventListener('click', jcExplainCalls);
+// JC CONNECT REAL CALL BUTTONS
+$('voiceCallBtn')?.addEventListener('click', function(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (typeof startOutgoingCall === 'function') {
+    startOutgoingCall('voice');
+  } else {
+    alert('JC voice call system is not ready. Please refresh.');
+  }
+});
+
+$('videoCallBtn')?.addEventListener('click', function(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (typeof startOutgoingCall === 'function') {
+    startOutgoingCall('video');
+  } else {
+    alert('JC video call system is not ready. Please refresh.');
+  }
+});
   
 let voiceRecorder = null;
 let voiceChunks = [];
