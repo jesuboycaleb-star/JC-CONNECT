@@ -8542,9 +8542,24 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
   if(!frame)return;
 
   const walletOrigin='https://jc-connect.pages.dev';
-  const walletApi='https://jc-connect-pi.vercel.app/api/wallet/init';
+  const api='https://jc-connect-pi.vercel.app/api/wallet/';
 
   let activeUser=null;
+  let paymentReturnInProgress=false;
+
+  // Capture Paystack's return reference before cleaning the URL.
+  const params=new URLSearchParams(window.location.search);
+  const callbackReference=params.get('reference')||params.get('trxref')||'';
+  const validCallback=/^JCW_[a-f0-9]{32}$/i.test(callbackReference);
+
+  if(validCallback){
+    params.delete('reference');
+    params.delete('trxref');
+    const cleanUrl=window.location.pathname+
+      (params.toString()?'?'+params.toString():'')+
+      window.location.hash;
+    window.history.replaceState({},document.title,cleanUrl);
+  }
 
   function send(type,payload){
     try{
@@ -8552,8 +8567,8 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
         {type,...payload},
         walletOrigin
       );
-    }catch(e){
-      console.warn('JC Wallet message error:',e);
+    }catch(error){
+      console.warn('JC Wallet message error:',error);
     }
   }
 
@@ -8565,10 +8580,10 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
       return;
     }
 
-    const displayName=user.displayName||
-      (user.email?user.email.split('@')[0]:'JC Member');
-
-    send('JC_CONNECT_ACCOUNT',{displayName});
+    send('JC_CONNECT_ACCOUNT',{
+      displayName:user.displayName||
+        (user.email?user.email.split('@')[0]:'JC Member')
+    });
 
     const fb=window.jcFirebase;
 
@@ -8578,14 +8593,10 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
     }
 
     try{
-      // Get a fresh Firebase login token.
       const idToken=await user.getIdToken(true);
-
       if(activeUser?.uid!==user.uid)return;
 
-      // Ask the secure Vercel backend to create the wallet
-      // only if this member does not already have one.
-      const response=await fetch(walletApi,{
+      const response=await fetch(api+'init',{
         method:'POST',
         headers:{
           'Authorization':'Bearer '+idToken,
@@ -8604,7 +8615,6 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
 
       if(activeUser?.uid!==user.uid)return;
 
-      // Read the member's wallet after initialization.
       const snap=await fb.getDoc(
         fb.doc(fb.db,'wallets',user.uid)
       );
@@ -8632,114 +8642,158 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
       send('JC_WALLET_BALANCE',{status:'error'});
     }
   }
-  
-  // Secure Paystack communication with the wallet iframe.
-  window.addEventListener('message', async (event) => {
-    if (
-      event.origin !== walletOrigin ||
-      event.source !== frame.contentWindow ||
-      !event.data
-    ) return;
 
-    const user = activeUser;
-    if (!user) {
-      send('JC_WALLET_PAYMENT_STARTED', {
-        success: false,
-        error: 'Please sign in to JC CONNECT first.'
+  // Verify a Paystack return on the main JC CONNECT page.
+  async function verifyPaymentReturn(user){
+    if(!validCallback||paymentReturnInProgress||!user)return;
+
+    paymentReturnInProgress=true;
+
+    try{
+      const idToken=await user.getIdToken(true);
+
+      const response=await fetch(api+'verify',{
+        method:'POST',
+        headers:{
+          'Authorization':'Bearer '+idToken,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({reference:callbackReference})
+      });
+
+      const result=await response.json().catch(()=>({}));
+
+      if(response.ok&&result.success){
+        await syncWallet(user);
+
+        alert(
+          'Payment successful! '+
+          Number(result.coins||0)+
+          ' JC Coins have been added to your wallet.'
+        );
+      }else{
+        console.error('JC Wallet payment verification:',result);
+
+        alert(
+          result.error||
+          'Payment has not been confirmed yet. '+
+          'Please do not pay again. Contact JC CONNECT support if your wallet is not updated.'
+        );
+      }
+
+    }catch(error){
+      console.error('JC Wallet return verification error:',error);
+
+      alert(
+        'We could not confirm your payment right now. '+
+        'Please do not pay again. Try checking your wallet later.'
+      );
+    }
+  }
+
+  // Messages from the wallet iframe.
+  window.addEventListener('message',async(event)=>{
+    if(
+      event.origin!==walletOrigin||
+      event.source!==frame.contentWindow||
+      !event.data
+    )return;
+
+    const user=activeUser;
+
+    if(!user){
+      send('JC_WALLET_PAYMENT_STARTED',{
+        success:false,
+        error:'Please sign in to JC CONNECT first.'
       });
       return;
     }
 
-    try {
-      const idToken = await user.getIdToken(true);
+    try{
+      const idToken=await user.getIdToken(true);
 
-      if (event.data.type === 'JC_WALLET_START_PAYMENT') {
-        const amount = Number(event.data.amount);
+      if(event.data.type==='JC_WALLET_START_PAYMENT'){
+        const amount=Number(event.data.amount);
 
-        if (
-          !Number.isSafeInteger(amount) ||
-          amount < 15 ||
-          amount > 5000000 ||
-          amount % 15 !== 0
-        ) {
-          send('JC_WALLET_PAYMENT_STARTED', {
-            success: false,
-            error: 'Invalid funding amount.'
+        if(
+          !Number.isSafeInteger(amount)||
+          amount<15||
+          amount>5000000||
+          amount%15!==0
+        ){
+          send('JC_WALLET_PAYMENT_STARTED',{
+            success:false,
+            error:'Invalid funding amount.'
           });
           return;
         }
 
-        const response = await fetch(
-          'https://jc-connect-pi.vercel.app/api/wallet/fund',
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + idToken,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ amount })
-          }
-        );
-
-        const result = await response.json().catch(() => ({}));
-
-        if (!response.ok || !result.success) {
-          send('JC_WALLET_PAYMENT_STARTED', {
-            success: false,
-            error: result.error || 'Could not start payment.'
-          });
-          return;
-        }
-
-        send('JC_WALLET_PAYMENT_STARTED', {
-          success: true,
-          authorization_url: result.authorization_url
+        const response=await fetch(api+'fund',{
+          method:'POST',
+          headers:{
+            'Authorization':'Bearer '+idToken,
+            'Content-Type':'application/json'
+          },
+          body:JSON.stringify({amount})
         });
+
+        const result=await response.json().catch(()=>({}));
+
+        if(!response.ok||!result.success||!result.authorization_url){
+          send('JC_WALLET_PAYMENT_STARTED',{
+            success:false,
+            error:result.error||'Could not start payment.'
+          });
+          return;
+        }
+
+        send('JC_WALLET_PAYMENT_STARTED',{success:true});
+
+        // Open checkout in the MAIN window, not inside the iframe.
+        window.location.assign(result.authorization_url);
+        return;
       }
 
-      if (event.data.type === 'JC_WALLET_VERIFY_PAYMENT') {
-        const reference = String(event.data.reference || '');
+      if(event.data.type==='JC_WALLET_VERIFY_PAYMENT'){
+        const reference=String(event.data.reference||'');
 
-        if (!/^JCW_[a-f0-9]{32}$/i.test(reference)) return;
+        if(!/^JCW_[a-f0-9]{32}$/i.test(reference))return;
 
-        const response = await fetch(
-          'https://jc-connect-pi.vercel.app/api/wallet/verify',
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + idToken,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ reference })
-          }
-        );
+        const response=await fetch(api+'verify',{
+          method:'POST',
+          headers:{
+            'Authorization':'Bearer '+idToken,
+            'Content-Type':'application/json'
+          },
+          body:JSON.stringify({reference})
+        });
 
-        const result = await response.json().catch(() => ({}));
+        const result=await response.json().catch(()=>({}));
 
-        if (response.ok && result.success) {
+        if(response.ok&&result.success){
           await syncWallet(user);
 
-          send('JC_WALLET_PAYMENT_RESULT', {
-            success: true,
-            coins: Number(result.coins || 0)
+          send('JC_WALLET_PAYMENT_RESULT',{
+            success:true,
+            coins:Number(result.coins||0)
           });
-        } else {
-          send('JC_WALLET_PAYMENT_RESULT', {
-            success: false,
-            error: result.error || 'Payment verification is pending.'
+        }else{
+          send('JC_WALLET_PAYMENT_RESULT',{
+            success:false,
+            error:result.error||'Payment verification is pending.'
           });
         }
       }
-    } catch (error) {
-      console.error('JC Wallet payment bridge error:', error);
 
-      send('JC_WALLET_PAYMENT_STARTED', {
-        success: false,
-        error: 'Connection problem. Please try again.'
+    }catch(error){
+      console.error('JC Wallet payment bridge error:',error);
+
+      send('JC_WALLET_PAYMENT_STARTED',{
+        success:false,
+        error:'Connection problem. Please try again.'
       });
     }
   });
-  
 
   frame.addEventListener('load',()=>{
     const user=window.jcFirebase?.auth?.currentUser;
@@ -8750,7 +8804,10 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
     const fb=window.jcFirebase;
 
     if(fb?.auth&&fb?.onAuthStateChanged){
-      fb.onAuthStateChanged(fb.auth,syncWallet);
+      fb.onAuthStateChanged(fb.auth,(user)=>{
+        syncWallet(user);
+        if(user)verifyPaymentReturn(user);
+      });
       return true;
     }
     return false;
@@ -8765,6 +8822,7 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
   }
 })();
 </script>
+  
 
 
 
