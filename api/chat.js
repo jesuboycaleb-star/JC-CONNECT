@@ -65,7 +65,10 @@ module.exports = async function handler(req, res) {
     );
 
     const verifiedUser = await verifyResponse.json();
-
+    if (!verifyResponse.ok) {
+  console.error("Firebase token verification failed:", verifiedUser.error);
+    }
+    
     if (
       !verifyResponse.ok ||
       !Array.isArray(verifiedUser.users) ||
