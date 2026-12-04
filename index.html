@@ -8580,10 +8580,18 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
       return;
     }
 
-    send('JC_CONNECT_ACCOUNT',{
-      displayName:user.displayName||
-        (user.email?user.email.split('@')[0]:'JC Member')
-    });
+    const displayName = user.displayName ||
+  (user.email ? user.email.split('@')[0] : 'JC Member');
+
+const handle = '@' + displayName
+  .toLowerCase()
+  .replace(/[^a-z0-9_]/g, '_');
+
+send('JC_CONNECT_ACCOUNT',{
+  displayName,
+  handle,
+  username: handle
+});
 
     const fb=window.jcFirebase;
 
