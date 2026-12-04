@@ -2496,10 +2496,20 @@ const firebaseConfig = {
   measurementId: "G-LCDE7V7L0F"
 };
 
+
 const app = initializeApp(firebaseConfig);
+
+const appCheck = initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider(
+    "6Le1lD4uAAAAADFlg6vPcJKMSo-XhhV_yHw1YFcL"
+  ),
+  isTokenAutoRefreshEnabled: true
+});
+
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
+
   
 const jcAI = getAI(app, {
   backend: new GoogleAIBackend()
