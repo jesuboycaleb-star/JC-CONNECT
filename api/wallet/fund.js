@@ -1,3 +1,4 @@
+
 const crypto = require("crypto");
 
 const APP_ORIGIN = "https://jc-connect.pages.dev";
@@ -98,7 +99,10 @@ module.exports = async function handler(req, res) {
           amount: amount * 100,
           currency: "NGN",
           reference,
-          callback_url: APP_ORIGIN + "/JC_WALLET_Updated_v2.html",
+
+          // Return to the main JC CONNECT app.
+          callback_url: APP_ORIGIN + "/",
+
           metadata: {
             uid: user.localId,
             coins,
@@ -111,8 +115,11 @@ module.exports = async function handler(req, res) {
 
     const paymentData = await paymentResponse.json();
 
-    if (!paymentResponse.ok || !paymentData.status ||
-        !paymentData.data?.authorization_url) {
+    if (
+      !paymentResponse.ok ||
+      !paymentData.status ||
+      !paymentData.data?.authorization_url
+    ) {
       console.error("Paystack initialization failed:", {
         status: paymentResponse.status,
         message: paymentData.message
@@ -131,9 +138,9 @@ module.exports = async function handler(req, res) {
 
   } catch (error) {
     console.error("JC WALLET funding error:", error.message);
+
     return send(res, 500, {
       error: "Payment could not be started. Please try again."
     });
   }
 };
-        
