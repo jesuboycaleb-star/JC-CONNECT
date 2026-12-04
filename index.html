@@ -3804,13 +3804,111 @@ jcAiLoading = true;
   const footer = $('submitModal')?.closest('.modalrow');
   if (footer) footer.style.display = 'none';
   const input = $('jcAiInput'), send = $('jcAiSend'), messages = $('jcAiMessages'), status = $('jcAiStatus');
-  const addBubble = (text, mine=false) => {
-    const bubble = document.createElement('div');
-    bubble.style.cssText = `align-self:${mine?'flex-end':'flex-start'};max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:13px;background:${mine?'#326cf4':'#fff'};color:${mine?'#fff':'#18212f'};border:${mine?'0':'1px solid #e8edf5'}`;
-    bubble.textContent = text;
-    messages.appendChild(bubble); messages.scrollTop = messages.scrollHeight;
-    return bubble;
-  };
+  
+const addBubble = (text, mine = false) => {
+  const wrapper = document.createElement('div');
+
+  wrapper.style.cssText = `
+    align-self:${mine ? 'flex-end' : 'flex-start'};
+    max-width:95%;
+    width:fit-content;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  `;
+
+  const bubble = document.createElement('div');
+
+  bubble.style.cssText = `
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    padding:12px;
+    border-radius:13px;
+    background:${mine ? '#326cf4' : '#fff'};
+    color:${mine ? '#fff' : '#18212f'};
+    border:${mine ? '0' : '1px solid #e8edf5'};
+    line-height:1.5;
+  `;
+
+  bubble.textContent = text;
+  wrapper.appendChild(bubble);
+
+  // Actions only for JC AI responses
+  if (!mine) {
+    const actions = document.createElement('div');
+
+    actions.style.cssText = `
+      display:flex;
+      gap:16px;
+      align-items:center;
+      padding:3px 4px;
+    `;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.textContent = '📋 Copy';
+
+    copyBtn.style.cssText = `
+      border:0;
+      background:transparent;
+      color:#667085;
+      font-size:12px;
+      cursor:pointer;
+      padding:5px;
+    `;
+
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = '✓ Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = '📋 Copy';
+        }, 1800);
+      } catch (error) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        copyBtn.textContent = '✓ Copied!';
+      }
+    };
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.textContent = '↗ Share';
+
+    shareBtn.style.cssText = copyBtn.style.cssText;
+
+    shareBtn.onclick = async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: 'JC AI Response',
+            text: text
+          });
+        } else {
+          await navigator.clipboard.writeText(text);
+          shareBtn.textContent = '✓ Copied to share';
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          alert('Unable to share this response.');
+        }
+      }
+    };
+
+    actions.append(copyBtn, shareBtn);
+    wrapper.appendChild(actions);
+  }
+
+  messages.appendChild(wrapper);
+  messages.scrollTop = messages.scrollHeight;
+
+  return wrapper;
+};
+
   const loadSavedConversation = async () => {
   try {
     const db = window.jcFirebase.db;
