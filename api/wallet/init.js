@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 
 const corsHeaders = {
@@ -64,13 +63,27 @@ async function verifyFirebaseUser(idToken) {
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({ idToken })
     }
   );
 
   if (!response.ok) {
-    throw new Error("Firebase authentication failed");
+    const errorData = await response.json().catch(() => ({}));
+    const firebaseError =
+      errorData?.error?.message || "Unknown Firebase authentication error";
+
+    // Safe diagnostic: never log the API key or member ID token.
+    console.error("Firebase authentication diagnostic:", {
+      status: response.status,
+      message: firebaseError
+    });
+
+    throw new Error(
+      `Firebase authentication failed (${response.status}): ${firebaseError}`
+    );
   }
 
   const data = await response.json();
@@ -87,7 +100,10 @@ async function getGoogleAccessToken(account) {
   const now = Math.floor(Date.now() / 1000);
 
   const header = base64url(
-    JSON.stringify({ alg: "RS256", typ: "JWT" })
+    JSON.stringify({
+      alg: "RS256",
+      typ: "JWT"
+    })
   );
 
   const payload = base64url(
@@ -124,9 +140,14 @@ async function getGoogleAccessToken(account) {
     }
   );
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok || !data.access_token) {
+    console.error("Firebase service account authorization failed:", {
+      status: response.status,
+      message: data?.error_description || data?.error || "Unknown error"
+    });
+
     throw new Error("Could not authorize Firebase service account");
   }
 
@@ -143,24 +164,29 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method !== "POST") {
-    return send(res, 405, { error: "Method not allowed" });
+    return send(res, 405, {
+      error: "Method not allowed"
+    });
   }
 
   try {
     const authorization = req.headers.authorization || "";
+
     const idToken = authorization.startsWith("Bearer ")
       ? authorization.slice(7)
       : "";
 
     if (!idToken) {
-      return send(res, 401, { error: "Sign-in required" });
+      return send(res, 401, {
+        error: "Sign-in required"
+      });
     }
 
-    // Always use the UID verified by Firebase, never a UID
-    // supplied in the request body.
+    // UID comes only from Firebase-verified authentication.
     const uid = await verifyFirebaseUser(idToken);
 
     const account = getServiceAccount();
+
     const projectId =
       process.env.FIREBASE_PROJECT_ID || account.project_id;
 
@@ -179,13 +205,27 @@ module.exports = async function handler(req, res) {
 
     const walletDocument = {
       fields: {
-        coinBalance: { integerValue: "0" },
-        creatorEarningsNaira: { integerValue: "0" },
-        advertisingBalanceNaira: { integerValue: "0" },
-        country: { stringValue: "" },
-        currency: { stringValue: "" },
-        createdAt: { timestampValue: now },
-        updatedAt: { timestampValue: now }
+        coinBalance: {
+          integerValue: "0"
+        },
+        creatorEarningsNaira: {
+          integerValue: "0"
+        },
+        advertisingBalanceNaira: {
+          integerValue: "0"
+        },
+        country: {
+          stringValue: ""
+        },
+        currency: {
+          stringValue: ""
+        },
+        createdAt: {
+          timestampValue: now
+        },
+        updatedAt: {
+          timestampValue: now
+        }
       }
     };
 
@@ -205,24 +245,24 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Firestore rejects the create-only request if the wallet
-    // already exists. Do not overwrite that existing document.
-    if (response.status === 409 || response.status === 400) {
-      const details = await response.text();
+    const details = await response.text();
 
-      if (
-        response.status === 409 ||
-        details.includes("FAILED_PRECONDITION") ||
-        details.includes("ALREADY_EXISTS")
-      ) {
-        return send(res, 200, {
-          success: true,
-          status: "alreadyExists"
-        });
-      }
+    // Existing wallet: never overwrite it.
+    if (
+      response.status === 409 ||
+      details.includes("FAILED_PRECONDITION") ||
+      details.includes("ALREADY_EXISTS")
+    ) {
+      return send(res, 200, {
+        success: true,
+        status: "alreadyExists"
+      });
     }
 
-    console.error("Wallet initialization failed:", response.status);
+    console.error("Wallet initialization failed:", {
+      status: response.status,
+      message: details.slice(0, 500)
+    });
 
     return send(res, 500, {
       error: "Wallet could not be initialized"
@@ -232,7 +272,8 @@ module.exports = async function handler(req, res) {
     console.error("Wallet initializer error:", error.message);
 
     return send(res, 500, {
-      error: "Wallet initialization failed. Check server configuration."
+      error: "Wallet initialization failed. Check server logs."
     });
   }
 };
+  
