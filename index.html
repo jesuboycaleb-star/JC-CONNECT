@@ -2480,6 +2480,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
 
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-ai.js";
+  
 const firebaseConfig = {
   apiKey: "AIzaSyBy6hCKpdC5Lp9pTVbNq442pTgzbSlPj0A",
   authDomain: "jc-social-app.firebaseapp.com",
@@ -2494,6 +2500,22 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
+  
+const jcAI = getAI(app, {
+  backend: new GoogleAIBackend()
+});
+
+const jcAIModel = getGenerativeModel(jcAI, {
+  model: "gemini-2.5-flash"
+});
+
+window.jcAI = {
+  model: jcAIModel,
+  ready: true
+};
+
+console.log("JC AI Firebase service initialized");
+
 
 // JC CONNECT media storage: Firebase remains the identity provider and main database.
 const supabaseUrl = "https://sqgdzbgtbryrjcwpnuai.supabase.co";
@@ -3894,30 +3916,18 @@ try {
     { updatedAt: serverTimestamp() }
   );
 
-  const token = await user.getIdToken();
 
-  const response = await fetch('https://jc-connect-pi.vercel.app/api/chat', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + token
-    },
-    body: JSON.stringify({
-      messages: jcAiHistory.map(item => ({
-        role: item.type === 'user_input' ? 'user' : 'assistant',
-        content: item.content
-      }))
-    })
-  });
+const result = await window.jcAI.model.generateContent({
+  contents: jcAiHistory.map(item => ({
+    role: item.type === 'user_input' ? 'user' : 'model',
+    parts: [{ text: item.content }]
+  }))
+});
 
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.error || `AI request failed (${response.status}).`);
-  }
-
-  const assistantReply = data.reply || 'I could not create a response. Please try again.';
-
+const assistantReply =
+  result.response.text() ||
+  'I could not create a response. Please try again.';
+  
   loading.remove();
   addBubble(assistantReply);
 
