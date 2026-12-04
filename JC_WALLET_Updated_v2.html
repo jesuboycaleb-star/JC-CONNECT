@@ -141,17 +141,25 @@ function setCountry(code){
 function initCountrySelector(){
  const selector=document.getElementById("country-select");
  if(!selector)return;
- selector.innerHTML=countryPricing.map(c=>`<option value="${c.code}">${c.country} (${c.currency})</option>`).join("");
- let saved="NG";
- try{saved=localStorage.getItem("jc_wallet_country")||"NG"}catch(e){}
- selector.value=countryPricing.some(c=>c.code===saved)?saved:"NG";
- selector.addEventListener("change",()=>{
-   setCountry(selector.value);
-   try{localStorage.setItem("jc_wallet_country",selector.value)}catch(e){}
- });
- setCountry(selector.value);
-}
 
+ selector.innerHTML=countryPricing.map(c=>c.code==="NG"
+   ? `<option value="NG">Nigeria (NGN) — Available</option>`
+   : `<option value="${c.code}" disabled>${c.country} (${c.currency}) — Coming Soon</option>`
+ ).join("");
+
+ selector.value="NG";
+
+ try{
+   localStorage.setItem("jc_wallet_country","NG");
+ }catch(e){}
+
+ selector.addEventListener("change",()=>{
+   setCountry("NG");
+   selector.value="NG";
+ });
+
+ setCountry("NG");
+}
 const gifts=[{"category": "Cheap – For Everybody", "name": "Rose", "emoji": "🌹", "coins": 10, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Love Letter", "emoji": "💌", "coins": 15, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Candy", "emoji": "🍬", "coins": 20, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Coffee", "emoji": "☕", "coins": 25, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Heart", "emoji": "❤️", "coins": 30, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Fire", "emoji": "🔥", "coins": 40, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Star", "emoji": "⭐", "coins": 50, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Butterfly", "emoji": "🦋", "coins": 60, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Ice Cream", "emoji": "🍦", "coins": 80, "animation": ""}, {"category": "Cheap – For Everybody", "name": "Teddy Bear", "emoji": "🧸", "coins": 100, "animation": ""}, {"category": "Medium – For Fans", "name": "Flower Bouquet", "emoji": "💐", "coins": 150, "animation": ""}, {"category": "Medium – For Fans", "name": "Perfume", "emoji": "🌸", "coins": 200, "animation": ""}, {"category": "Medium – For Fans", "name": "Sunglasses", "emoji": "😎", "coins": 250, "animation": ""}, {"category": "Medium – For Fans", "name": "Guitar", "emoji": "🎸", "coins": 300, "animation": ""}, {"category": "Medium – For Fans", "name": "Cake", "emoji": "🎂", "coins": 400, "animation": ""}, {"category": "Medium – For Fans", "name": "Crown", "emoji": "👑", "coins": 500, "animation": ""}, {"category": "Medium – For Fans", "name": "Handbag", "emoji": "👜", "coins": 600, "animation": ""}, {"category": "Medium – For Fans", "name": "Watch", "emoji": "⌚", "coins": 750, "animation": ""}, {"category": "Medium – For Fans", "name": "Diamond Ring", "emoji": "💍", "coins": 900, "animation": ""}, {"category": "Medium – For Fans", "name": "Diamond", "emoji": "💎", "coins": 1000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Sports Car", "emoji": "🏎️", "coins": 1500, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Rocket", "emoji": "🚀", "coins": 2000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Private Jet", "emoji": "✈️", "coins": 3000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Castle", "emoji": "🏰", "coins": 4000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Lion", "emoji": "🦁", "coins": 5000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Golden Crown", "emoji": "👑", "coins": 6000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Yacht", "emoji": "🛥️", "coins": 7500, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Mansion", "emoji": "🏠", "coins": 8000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Superstar", "emoji": "🌟", "coins": 9000, "animation": ""}, {"category": "Big – For Big Spenders", "name": "Universe", "emoji": "🌌", "coins": 10000, "animation": ""}, {"category": "Naija Food", "name": "Jollof Rice", "emoji": "🍚", "coins": 120, "animation": ""}, {"category": "Naija Food", "name": "Suya", "emoji": "🍢", "coins": 180, "animation": ""}, {"category": "Naija Food", "name": "Owambe", "emoji": "🎉", "coins": 2500, "animation": ""}, {"category": "Naija Spray", "name": "Aza Man", "emoji": "🏦", "coins": 500, "animation": "AZA MAN DON COME! Drop your Aza!"}, {"category": "Naija Spray", "name": "Drop Aza", "emoji": "💳", "coins": 1000, "animation": "DROP AZA NOW!"}, {"category": "Naija Spray", "name": "Area Money", "emoji": "💸", "coins": 3000, "animation": "Naira notes falling"}, {"category": "Naija Spray", "name": "Area Father", "emoji": "👑", "coins": 5000, "animation": "Crown + spray"}, {"category": "Naija Spray", "name": "Aza Don Land", "emoji": "✅", "coins": 5000, "animation": "AZA DON LAND!"}, {"category": "Naija Spray", "name": "Odogwu Money", "emoji": "🦁", "coins": 10000, "animation": "Lion roar + golden rain + \"ODOGWU!!!\""}, {"category": "Naija Spray", "name": "Big Boy Money", "emoji": "💵", "coins": 15000, "animation": "Cash spray"}, {"category": "Naija Spray", "name": "Ashalugo Money", "emoji": "💰", "coins": 20000, "animation": "Money bag explosion + \"ASHALUGO DON ENTER!\""}, {"category": "Naija Spray", "name": "Odogwu Spray", "emoji": "🤑", "coins": 50000, "animation": "Full screen money rain + screen shake"}];
 const categories=["Cheap – For Everybody","Medium – For Fans","Big – For Big Spenders","Naija Food","Naija Spray"];
 const tabs=document.getElementById("gift-tabs"),grid=document.getElementById("gift-grid");let selectedCategory=categories[0];
