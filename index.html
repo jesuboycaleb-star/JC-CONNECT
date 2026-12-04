@@ -8569,14 +8569,79 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
 
     const fb=window.jcFirebase;
 
+
+<script id="jc-wallet-parent-bridge-v1">
+(function(){
+  if(window.jcWalletBridgeV1)return;
+  window.jcWalletBridgeV1=true;
+
+  const frame=document.getElementById('jcWalletFrame');
+  if(!frame)return;
+
+  const walletOrigin='https://jc-connect.pages.dev';
+  const walletApi='https://jc-connect-pi.vercel.app/api/wallet/init';
+
+  let activeUser=null;
+
+  function send(type,payload){
+    try{
+      frame.contentWindow?.postMessage(
+        {type,...payload},
+        walletOrigin
+      );
+    }catch(e){
+      console.warn('JC Wallet message error:',e);
+    }
+  }
+
+  async function syncWallet(user){
+    activeUser=user||null;
+
+    if(!user){
+      send('JC_WALLET_BALANCE',{status:'error'});
+      return;
+    }
+
+    const displayName=user.displayName||
+      (user.email?user.email.split('@')[0]:'JC Member');
+
+    send('JC_CONNECT_ACCOUNT',{displayName});
+
+    const fb=window.jcFirebase;
+
     if(!fb?.db||!fb?.getDoc||!fb?.doc){
       send('JC_WALLET_BALANCE',{status:'error'});
       return;
     }
 
     try{
-      // Read the member's existing Firestore wallet.
-      // No Supabase dependency and no client-side balance creation.
+      // Get a fresh Firebase login token.
+      const idToken=await user.getIdToken(true);
+
+      if(activeUser?.uid!==user.uid)return;
+
+      // Ask the secure Vercel backend to create the wallet
+      // only if this member does not already have one.
+      const response=await fetch(walletApi,{
+        method:'POST',
+        headers:{
+          'Authorization':'Bearer '+idToken,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({})
+      });
+
+      const result=await response.json().catch(()=>({}));
+
+      if(!response.ok||!result.success){
+        console.error('JC Wallet initialization failed:',result);
+        send('JC_WALLET_BALANCE',{status:'error'});
+        return;
+      }
+
+      if(activeUser?.uid!==user.uid)return;
+
+      // Read the member's wallet after initialization.
       const snap=await fb.getDoc(
         fb.doc(fb.db,'wallets',user.uid)
       );
@@ -8600,7 +8665,7 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
       });
 
     }catch(error){
-      console.error('JC Wallet Firestore error:',error);
+      console.error('JC Wallet connection error:',error);
       send('JC_WALLET_BALANCE',{status:'error'});
     }
   }
@@ -8629,6 +8694,7 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
   }
 })();
 </script>
+
 
 
 <style id="jc-requested-upgrade-2026">
