@@ -2405,7 +2405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div></section></div></section>
 <section class="page" id="profilePage">
   <div class="jc-profile-page">
-    <div class="jc-profile-topbar"><button type="button" id="editProfile" aria-label="Edit profile">✎</button><button type="button" id="profileNameMenu"><span id="profileName">JC Member</span>⌄</button><button type="button" id="profileOptions" aria-label="Profile options">•••</button></div>
+    <div class="jc-profile-topbar"><button type="button" id="editProfile" aria-label="Edit profile">✎</button><button type="button" id="profileNameMenu"><span id="profileName" style="display:none">JC Member</span>⌄</button><button type="button" id="profileOptions" aria-label="Profile options">•••</button></div>
     <div class="jc-profile-identity">
       <button type="button" class="jc-profile-photo-wrap" id="changeProfilePhoto"><img id="profileAvatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20fill%3D%22%23e9eef8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2237%22%20r%3D%2218%22%20fill%3D%22%2395a4bd%22%2F%3E%3Cpath%20d%3D%22M16%2092c3-22%2016-34%2034-34s31%2012%2034%2034%22%20fill%3D%22%2395a4bd%22%2F%3E%3C%2Fsvg%3E" alt="Profile photo"><span>📷</span></button>
       <div class="jc-profile-names"><h2 id="profileDisplayName">JC Member</h2><p id="profileHandle">@member</p></div>
@@ -3294,7 +3294,7 @@ function renderChatPeople() {
   container.innerHTML = chats.map((chat, index) => `
     <button type="button" class="chatperson" data-chat-index="${index}">
       <img src="${escapeHtml(chat.person.img || jcAvatarForGender(chat.person.gender))}" alt="">
-      <div><strong>${escapeHtml(chat.name || chat.person.name)}</strong><small>${escapeHtml((chat.messages.at(-1)?.text || 'Tap to start chatting').slice(0, 54))}</small></div>
+      <div><strong>${escapeHtml(chat.name || chat.person.name)}</strong><small>${escapeHtml((chat.messages.at(-1)?.text || chat.lastMessage || 'Tap to start chatting').slice(0, 54))}</small></div>
     </button>
   `).join('');
   container.querySelectorAll('[data-chat-index]').forEach(button => {
@@ -4404,7 +4404,20 @@ async function jcLoadChats() {
     const next=[];
     for(const d of snap.docs){
       const data=d.data(); const other=(data.participants||[]).find(x=>x.uid!==user.uid)||{};
-      next.push({id:d.id, name:data.name||'', type:data.type||'direct', person:{name:other.displayName||data.name||'JC Member',img:other.photoURL||jcAvatarForGender(other.gender)},otherUserId:other.uid||'',members:data.members||[],messages:[]});
+      next.push({
+  id: d.id,
+  name: data.name || '',
+  type: data.type || 'direct',
+  person: {
+    name: other.displayName || data.name || 'JC Member',
+    img: other.photoURL || jcAvatarForGender(other.gender)
+  },
+  otherUserId: other.uid || '',
+  members: data.members || [],
+  lastMessage: data.lastMessage || '',
+  lastMessageAt: data.lastMessageAt || null,
+  messages: []
+});
     }
     chats=next; if(activeChat>=chats.length) activeChat=0;
     renderChatPeople();
