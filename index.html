@@ -9484,49 +9484,7 @@ body.jc-theme-dark .jc-live-discovery-intro strong{color:#eef3ff}
 .jc-live-side #jcLiveFlipCamera:disabled{opacity:.55}
 .jc-call-controls #jcCameraCall,.jc-call-controls #jcFlipCamera{display:none!important}
 </style>
-<script id="jc-navigation-repair">
-(function () {
-  document.addEventListener('click', function (event) {
-    const button = event.target.closest('button.nav[data-page]');
-    if (!button) return;
 
-    const pageId = button.dataset.page;
-    const target = document.getElementById(pageId);
-
-    if (!target) {
-      console.error('JC Navigation: page not found:', pageId);
-      return;
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    document.querySelectorAll('.page').forEach(page => {
-      page.classList.remove('active');
-    });
-
-    target.classList.add('active');
-
-    document.querySelectorAll('.nav[data-page]').forEach(item => {
-      item.classList.toggle('active', item.dataset.page === pageId);
-    });
-
-    document.body.classList.toggle(
-      'jc-wallet-open',
-      pageId === 'jcWalletPage'
-    );
-
-    window.scrollTo({ top: 0, behavior: 'instant' });
-
-    if (pageId === 'livePage' &&
-        typeof window.renderLivePage === 'function') {
-      window.renderLivePage();
-    }
-
-    console.log('JC Navigation opened:', pageId);
-  }, true);
-})();
-</script>
 </body>
 </html>
 
