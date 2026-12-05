@@ -4229,9 +4229,9 @@ $('createGroupBtn').onclick = () => {
     };
 
     chats.unshift(group);
-    renderChatPeople();
-    selectChat(0);
-  });
+    // Do not automatically open a conversation when the app loads.
+renderChatPeople();
+renderAll();
 };
 $('newChat').onclick=()=>modal('Start a new chat',`<select id="newPerson" class="field">${people.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')}</select>`,'Open chat',()=>{let p=people[+$('newPerson').value],idx=chats.findIndex(c=>c.person.name===p.name);if(idx<0){chats.unshift({person:p,messages:[]});idx=0}renderChatPeople();selectChat(idx)});
 
@@ -4407,8 +4407,16 @@ async function jcLoadChats() {
       next.push({id:d.id, name:data.name||'', type:data.type||'direct', person:{name:other.displayName||data.name||'JC Member',img:other.photoURL||jcAvatarForGender(other.gender)},otherUserId:other.uid||'',members:data.members||[],messages:[]});
     }
     chats=next; if(activeChat>=chats.length) activeChat=0;
-    renderChatPeople(); if(chats.length) selectChat(activeChat); else if($('messages')) $('messages').innerHTML='<div class="empty">No messages yet. Start a conversation.</div>';
-  },error=>console.error('Chat list listener failed:',error));
+    renderChatPeople();
+
+if (
+  !chats.length &&
+  $('messages') &&
+  !document.querySelector('.chatlayout')?.classList.contains('chat-open')
+) {
+  $('messages').innerHTML =
+    '<div class="empty">No messages yet. Start a conversation.</div>';
+}
 }
 let jcMessageMediaResolveToken = 0;
 async function jcWatchChatMessages(chat) {
@@ -4438,7 +4446,12 @@ async function jcWatchChatMessages(chat) {
     }));
     if (token !== jcMessageMediaResolveToken) return;
     target.messages=rows;
-    if(chats[activeChat]?.id===chat.id) selectChat(activeChat);
+if (
+  chats[activeChat]?.id === chat.id &&
+  document.querySelector('.chatlayout')?.classList.contains('chat-open')
+) {
+  selectChat(activeChat);
+}
     renderChatPeople();
   },error=>console.error('Message listener failed:',error));
 }
@@ -6331,8 +6344,12 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
           Promise.allSettled(pendingReceipts.map(d=>api.updateDoc(d.ref,{
             deliveredTo:api.arrayUnion(current.uid),readBy:api.arrayUnion(current.uid),readAt:api.serverTimestamp()
           }))).then(results=>{if(results.some(x=>x.status==='rejected'))console.info('JC read receipts are waiting for Firestore message-update permissions.');});
-        }
-        if (chats[activeChat]?.id===chat.id) selectChat(activeChat);
+        }if (
+  chats[activeChat]?.id === chat.id &&
+  document.querySelector('.chatlayout')?.classList.contains('chat-open')
+) {
+  selectChat(activeChat);
+}
         renderChatPeople();
       },err=>console.error('Chat message listener failed:',err));
     };
