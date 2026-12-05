@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<title>JC CONNECT — Owner Control Center</title>
+<style>
+:root{--navy:#101b35;--blue:#326cf4;--bg:#f4f6fb;--ink:#17233b;--muted:#71809a;--line:#e7ebf3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(100%,430px);background:#fff;padding:28px;border-radius:22px;box-shadow:0 18px 55px #162b5018}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:20px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#326cf4,#7d9fff);display:grid;place-items:center;color:#fff;font-weight:900}
+.muted{color:var(--muted);line-height:1.55}.field{display:block;margin:17px 0 7px;font-weight:700;font-size:13px}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid #dce3ef;border-radius:12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #326cf418}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--blue);color:#fff;font-weight:750}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.light{background:#edf2ff;color:#2456c8}.btn.dark{background:var(--navy)}.btn.danger{background:#fff0f0;color:#c53c45}
+.full{width:100%;margin-top:15px}.status{margin-top:14px;padding:12px;border-radius:11px;background:#f1f5fb;color:#42516a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.layout{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+.sidebar{background:var(--navy);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:20px}
+.side-brand{padding:4px 9px 18px;border-bottom:1px solid #ffffff20}.side-brand small{display:block;color:#aebbd4;margin-top:5px;font-weight:500}
+.nav-label{font-size:10px;letter-spacing:1.4px;color:#91a1c0;padding:0 11px;font-weight:800}
+.nav{display:grid;gap:6px}.nav button{width:100%;border:0;background:transparent;color:#cbd5e8;text-align:left;padding:12px;border-radius:11px;font-weight:650;display:flex;align-items:center;gap:12px}
+.nav button.active,.nav button:hover{background:#26385e;color:#fff}.nav .ico{width:23px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;border-top:1px solid #ffffff20;padding:14px 8px;color:#aebbd4;font-size:12px}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}
+.topbar strong{font-size:16px}.owner-chip{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.avatar{width:34px;height:34px;border-radius:50%;background:#e8efff;color:#2456c8;display:grid;place-items:center;font-weight:900}
+.content{padding:28px;max-width:1450px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}h2{font-size:17px;margin:0 0 15px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 5px 18px #152b5007}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.stat-num{font-size:29px;font-weight:850;margin-top:12px}.stat-icon{width:36px;height:36px;border-radius:11px;background:#edf2ff;display:grid;place-items:center}
+.panel{margin-top:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;text-align:left;color:var(--ink)}.quick b{display:block;margin:7px 0}.quick span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{max-width:420px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f8faff;color:#687792;font-size:11px;text-transform:uppercase;letter-spacing:.5px}tr:last-child td{border-bottom:0}
+.member{display:flex;align-items:center;gap:10px}.member img,.member .avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}.member small{display:block;color:var(--muted);margin-top:3px}
+.link-btn{border:0;background:none;color:#245edb;font-weight:750;padding:6px}
+.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#eef2f8;color:#53627a;font-size:11px;font-weight:750}
+.notice{padding:15px;border:1px solid #e8dcae;background:#fff9e7;border-radius:13px;color:#735d1e;font-size:13px;line-height:1.55}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #d8dfeb;border-radius:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.section{display:none}.section.active{display:block}
+.mobile-menu{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:270px;transform:translateX(-105%);transition:.2s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}.topbar{padding:0 16px}.content{padding:20px 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:14px}.stat-num{font-size:24px}.quick-grid{grid-template-columns:1fr 1fr}.content{padding:17px 12px}.page-head{flex-direction:column}.owner-chip span{display:none}}
+</style>
+</head>
+<body>
+<div id="authScreen" class="auth-wrap">
+ <div class="auth-card">
+  <div class="brand"><div class="logo">JC</div><div>JC CONNECT<small style="display:block;color:#71809a;font-size:12px;font-weight:600">OWNER CONTROL CENTER</small></div></div>
+  <h1 style="margin-top:25px">Admin sign in</h1><p class="muted">Use your authorised JC CONNECT owner account.</p>
+  <form id="loginForm"><label class="field">Email address</label><input id="email" type="email" autocomplete="username" required><label class="field">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" class="btn full">Sign in securely</button></form>
+  <button id="resetBtn" class="btn light full">Forgot password?</button><div id="authStatus" class="status">Private owner access only.</div>
+ </div>
+</div>
+<div id="appScreen" class="layout hidden">
+ <aside id="sidebar" class="sidebar">
+  <div class="side-brand"><div class="brand"><div class="logo">JC</div><div>JC CONNECT<small>Owner Control Center</small></div></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav" id="navigation">
+   <button class="active" data-page="overview"><span class="ico">▦</span>Overview</button>
+   <button data-page="members"><span class="ico">♙</span>Members Management</button>
+   <button data-page="moderation"><span class="ico">◈</span>Content Moderation</button>
+   <button data-page="verification"><span class="ico">✓</span>Verification</button>
+   <button data-page="wallet"><span class="ico">◉</span>JC WALLET</button>
+   <button data-page="live"><span class="ico">▣</span>Live Management</button>
+   <button data-page="announcements"><span class="ico">✉</span>Announcements</button>
+   <button data-page="settings"><span class="ico">⚙</span>Admin Settings</button>
+  </nav>
+  <div class="sidebar-foot">OWNER ACCESS<br><span id="sideEmail"></span><br><br>JC CONNECT • Private admin</div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" class="btn light mobile-menu">☰</button><strong id="topTitle">Overview</strong></div><div class="owner-chip"><div class="avatar">JC</div><span id="ownerEmail"></span><button id="logoutBtn" class="btn light">Sign out</button></div></header>
+  <div class="content">
+   <section id="page-overview" class="section active">
+    <div class="page-head"><div><h1>Welcome to your control center</h1><p class="muted">Manage your JC CONNECT community from one place.</p></div><span class="pill">OWNER ONLY</span></div>
+    <div class="grid">
+     <div class="stat"><div class="stat-top">Registered members <span class="stat-icon">♙</span></div><div class="stat-num" id="memberCount">—</div><small class="muted">From User collection</small></div>
+     <div class="stat"><div class="stat-top">Content reports <span class="stat-icon">⚑</span></div><div class="stat-num">—</div><small class="muted">Awaiting data connection</small></div>
+     <div class="stat"><div class="stat-top">Verification requests <span class="stat-icon">✓</span></div><div class="stat-num">—</div><small class="muted">Awaiting data connection</small></div>
+     <div class="stat"><div class="stat-top">Wallet withdrawals <span class="stat-icon">◉</span></div><div class="stat-num">—</div><small class="muted">Awaiting data connection</small></div>
+    </div>
+    <div class="panel"><h2>Admin sections</h2><div class="quick-grid">
+     <button class="quick" data-go="members">♙<b>Members Management</b><span>View and search member accounts</span></button>
+     <button class="quick" data-go="moderation">◈<b>Content Moderation</b><span>Posts and community reports</span></button>
+     <button class="quick" data-go="verification">✓<b>Verification</b><span>Blue-tick applications</span></button>
+     <button class="quick" data-go="wallet">◉<b>JC WALLET</b><span>Withdrawals and approvals</span></button>
+     <button class="quick" data-go="live">▣<b>Live Management</b><span>Active live sessions</span></button>
+     <button class="quick" data-go="announcements">✉<b>Announcements</b><span>Messages to your community</span></button>
+    </div></div>
+   </section>
+   <section id="page-members" class="section">
+    <div class="page-head"><div><h1>Members Management</h1><p class="muted">Find registered members and inspect their profile information.</p></div><button id="refreshMembers" class="btn light">↻ Refresh</button></div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px"><div class="stat"><div class="stat-top">Total members</div><div class="stat-num" id="memberCount2">—</div></div><div class="stat"><div class="stat-top">Matching results</div><div class="stat-num" id="matchingCount">—</div></div></div>
+    <div class="panel"><div class="toolbar"><input id="memberSearch" placeholder="Search name, @handle or UID…"><span id="memberStatus" class="pill">Not loaded</span></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Handle</th><th>UID</th><th>Account status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="5">Sign in to load members.</td></tr></tbody></table></div></div>
+    <div id="memberDetail" class="panel hidden"><div class="panel-head"><h2>Member profile</h2><button id="closeMember" class="btn light">Close</button></div><div id="memberDetailBody"></div></div>
+   </section>
+   <section id="page-moderation" class="section"><div class="page-head"><div><h1>Content Moderation</h1><p class="muted">Review posts and community reports.</p></div></div><div class="notice">This section is prepared in the dashboard. It will become live when we confirm the actual posts and reports collection names and apply secure owner-only moderation rules.</div><div class="panel"><h2>Moderation workspace</h2><div class="empty">No content feed connected yet.<br><small>Posts and reports will appear here after database integration.</small></div></div></section>
+   <section id="page-verification" class="section"><div class="page-head"><div><h1>Verification Requests</h1><p class="muted">Review blue-tick applications from creators and public figures.</p></div></div><div class="panel"><h2>Application review</h2><div class="empty">No verification request source connected yet.<br><small>Approval and rejection actions will be enabled after the request schema and secure rules are confirmed.</small></div></div></section>
+   <section id="page-wallet" class="section"><div class="page-head"><div><h1>JC WALLET</h1><p class="muted">Manage creator withdrawals, approvals and wallet activity.</p></div></div><div class="notice">Wallet balances and payout approvals must be read and changed through trusted, owner-authorised backend operations. This page will not fake approvals or directly edit balances.</div><div class="panel"><h2>Withdrawal requests</h2><div class="empty">Wallet withdrawal records are not connected yet.</div></div><div class="panel"><h2>Transaction activity</h2><div class="empty">Transaction history will appear after the wallet schema is connected.</div></div></section>
+   <section id="page-live" class="section"><div class="page-head"><div><h1>Live Management</h1><p class="muted">Monitor active broadcasts and respond to reported live sessions.</p></div></div><div class="panel"><h2>Live sessions</h2><div class="empty">Live session monitoring is not connected yet.<br><small>We will connect this to the existing liveSessions data without creating demo sessions.</small></div></div></section>
+   <section id="page-announcements" class="section"><div class="page-head"><div><h1>Announcements</h1><p class="muted">Prepare important updates for JC CONNECT members.</p></div></div><div class="notice">Sending is kept disabled until the real announcement destination and audience rules are confirmed. This prevents accidental messages to all members.</div><div class="panel"><label class="field">Announcement title</label><input id="announcementTitle" placeholder="Enter announcement title"><label class="field">Message</label><textarea id="announcementBody" rows="5" placeholder="Write your announcement…"></textarea><label class="field">Audience</label><select id="announcementAudience"><option>All members</option><option>Creators</option></select><button class="btn full" disabled>Sending will be enabled after database connection</button></div></section>
+   <section id="page-settings" class="section"><div class="page-head"><div><h1>Admin Settings</h1><p class="muted">Owner account and dashboard security.</p></div></div><div class="panel"><h2>Owner account</h2><p id="settingsEmail" class="muted"></p><p class="muted">This dashboard recognises one owner UID. Do not share the admin URL as a substitute for access control.</p><button id="settingsReset" class="btn light">Send password reset email</button></div><div class="panel"><h2>Security status</h2><div class="notice">Browser-side owner checks protect the dashboard view only. They do not secure database writes. Before enabling suspend, delete, approve, payout or moderation actions, configure Firestore Security Rules and trusted backend checks.</div></div></section>
+  </div>
+ </main>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyB_2ldCXeTIHl1Bt2EGZd23UEvG1yM07nA",authDomain:"jc-social-app.firebaseapp.com",projectId:"jc-social-app",storageBucket:"jc-social-app.firebasestorage.app",messagingSenderId:"877697842547",appId:"1:877697842547:web:65beeec315706380fdd906",measurementId:"G-LCDE7V7L0F"};
+const OWNER_UID="QssdDimBbcc4ohioUkOuICV3Dlw2";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let members=[];
+function authMessage(t){$("authStatus").textContent=t}
+function openPage(name){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$("page-"+name)?.classList.add("active");document.querySelectorAll("#navigation button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const btn=document.querySelector(`#navigation [data-page="${name}"]`);$("topTitle").textContent=btn?btn.textContent.trim():name;$("sidebar").classList.remove("open");if(name==="members"&&members.length===0)loadMembers()}
+$("navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)openPage(b.dataset.page)});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.go)));
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;authMessage("Signing in…");try{const c=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);if(c.user.uid!==OWNER_UID){await signOut(auth);authMessage("This account is not authorised for owner access.");}}catch(err){authMessage(err.message)}finally{$("loginBtn").disabled=false}});
+async function resetPassword(){const email=($("email").value||auth.currentUser?.email||"").trim();if(!email){authMessage("Enter your account email first.");$("email").focus();return}try{await sendPasswordResetEmail(auth,email);authMessage("If this is a registered account, a password reset email has been sent. Check inbox and spam.")}catch(e){authMessage(e.message)}}
+$("resetBtn").onclick=resetPassword;$("settingsReset").onclick=resetPassword;
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{if(user&&user.uid===OWNER_UID){$("authScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");$("ownerEmail").textContent=user.email||"Owner";$("sideEmail").textContent=user.email||"";$("settingsEmail").textContent=user.email||"";await loadMembers()}else{$("appScreen").classList.add("hidden");$("authScreen").classList.remove("hidden")}});
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function memberData(doc){const d=doc.data()||{};return {uid:String(d.uid||doc.id),name:d.displayName||d.name||d.fullName||"Unnamed member",handle:d.handle||d.username||d.userName||"",photo:d.photoURL||d.photoUrl||d.profilePhoto||d.avatar||"",bio:d.bio||"",status:d.status||"Active",email:d.email||""}}
+async function loadMembers(){if(!auth.currentUser||auth.currentUser.uid!==OWNER_UID)return;$("memberStatus").textContent="Loading…";$("memberRows").innerHTML='<tr><td colspan="5">Loading registered members…</td></tr>';try{const snap=await getDocs(collection(db,"User"));members=snap.docs.map(memberData);$("memberCount").textContent=members.length;$("memberCount2").textContent=members.length;$("memberStatus").textContent="Connected";renderMembers()}catch(e){$("memberStatus").textContent="Read failed";$("memberRows").innerHTML=`<tr><td colspan="5">Could not load User collection: ${safe(e.message)}. Check Firestore rules and collection name.</td></tr>`;$("memberCount").textContent="—";$("memberCount2").textContent="—";$("matchingCount").textContent="—"}}
+function renderMembers(){const q=$("memberSearch").value.trim().toLowerCase(),rows=members.filter(m=>[m.name,m.handle,m.uid,m.bio].join(" ").toLowerCase().includes(q));$("matchingCount").textContent=rows.length;if(!rows.length){$("memberRows").innerHTML='<tr><td colspan="5">No matching members found.</td></tr>';return}$("memberRows").innerHTML=rows.map(m=>`<tr><td><div class="member">${m.photo?`<img src="${safe(m.photo)}" alt="">`:`<div class="avatar">${safe(m.name.slice(0,1).toUpperCase())}</div>`}<div><b>${safe(m.name)}</b><small>${safe(m.email)}</small></div></div></td><td>${m.handle?"@"+safe(m.handle):"—"}</td><td>${safe(m.uid.slice(0,12))}…</td><td><span class="pill">${safe(m.status)}</span></td><td><button class="link-btn" data-member="${safe(m.uid)}">View profile</button></td></tr>`).join("");document.querySelectorAll("[data-member]").forEach(b=>b.onclick=()=>showMember(b.dataset.member))}
+function showMember(uid){const m=members.find(x=>x.uid===uid);if(!m)return;$("memberDetail").classList.remove("hidden");$("memberDetailBody").innerHTML=`<div class="member" style="margin-bottom:16px">${m.photo?`<img src="${safe(m.photo)}" alt="">`:`<div class="avatar">${safe(m.name[0]||"M")}</div>`}<div><b>${safe(m.name)}</b><small>${m.handle?"@"+safe(m.handle):"No handle"}</small></div></div><p><b>UID:</b> ${safe(m.uid)}</p><p><b>Email:</b> ${safe(m.email||"Not stored in public profile")}</p><p><b>Bio:</b> ${safe(m.bio||"No bio")}</p><p><b>Status:</b> ${safe(m.status)}</p><div class="notice">Account suspension and editing controls will be enabled only after secure owner-only database rules are installed. This view is read-only for now.</div>`;$("memberDetail").scrollIntoView({behavior:"smooth",block:"start"})}
+$("memberSearch").addEventListener("input",renderMembers);$("refreshMembers").onclick=loadMembers;$("closeMember").onclick=()=>$("memberDetail").classList.add("hidden");
+</script>
+</body></html>
