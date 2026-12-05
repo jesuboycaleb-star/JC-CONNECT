@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#326cf4">
+<title>JC CONNECT — Owner Admin</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}
+.card{width:min(100%,480px);background:#fff;border:1px solid #e5eaf3;border-radius:20px;padding:24px;box-shadow:0 12px 40px #1b376314}
+h1{margin:0 0 8px;font-size:25px}p{color:#647089;line-height:1.5}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 7px}
+input{width:100%;padding:14px;border:1px solid #d9e0ed;border-radius:11px;font-size:16px}
+button{width:100%;border:0;border-radius:11px;padding:14px;margin-top:14px;background:#326cf4;color:#fff;font-weight:700;font-size:15px}
+button.secondary{background:#edf2ff;color:#2456c8}button:disabled{opacity:.6}
+.small{font-size:13px}.status{margin-top:14px;padding:12px;border-radius:10px;background:#f1f5fb;white-space:pre-wrap;overflow-wrap:anywhere}
+.hidden{display:none}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top button{width:auto;margin:0;padding:10px 14px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div id="loginView">
+    <h1>JC CONNECT Admin</h1>
+    <p>Private owner sign-in. Use the email and password for your JC CONNECT account.</p>
+    <form id="loginForm">
+      <label for="email">JC CONNECT email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginBtn" type="submit">Sign in as owner</button>
+    </form>
+    <button class="secondary" id="resetBtn" type="button">Forgot admin password?</button>
+    <div class="status" id="status" role="status">Sign in with the account registered for owner access.</div>
+    <p class="small">Password reset sends a recovery link to the email entered above.</p>
+  </div>
+  <div id="adminView" class="hidden">
+    <div class="top"><h1>Owner Dashboard</h1><button id="logoutBtn" type="button">Sign out</button></div>
+    <p id="welcome"></p>
+    <div class="status">Owner account verified for this dashboard.</div>
+    <h3>Admin setup</h3>
+    <p>This is the secure sign-in foundation. Member management, moderation, wallet approvals and other controls must be connected to your real database and protected by Firebase Security Rules before they are enabled.</p>
+    <p class="small">Do not share this page as a public admin portal. A UID check in browser code alone is not sufficient security.</p>
+  </div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBy6hCKpdC5Lp9pTVbNq442pTgzbSlPj0A",
+  authDomain: "jc-social-app.firebaseapp.com",
+  projectId: "jc-social-app",
+  storageBucket: "jc-social-app.firebasestorage.app",
+  messagingSenderId: "877697842547",
+  appId: "1:877697842547:web:65beeec315706380fdd906",
+  measurementId: "G-LCDE7V7L0F"
+};
+
+// Owner UID supplied by the account owner.
+const OWNER_UID = "QssdDimBbcc4ohioUkOuICV3Dlw2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+const showStatus = message => { $("status").textContent = message; };
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginBtn").disabled = true;
+  showStatus("Signing in…");
+  try {
+    const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    if (credential.user.uid !== OWNER_UID) {
+      await signOut(auth);
+      showStatus("This account is not registered as the owner admin. Please use the owner account.");
+      return;
+    }
+    showStatus("Owner account verified.");
+  } catch (error) {
+    showStatus(error.message || "Sign-in failed. Check your email and password.");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("resetBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) {
+    showStatus("Enter your JC CONNECT email above first, then tap Forgot admin password again.");
+    $("email").focus();
+    return;
+  }
+  $("resetBtn").disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showStatus("If this email belongs to a JC CONNECT account, Firebase has sent a password-reset link. Check your inbox and spam folder.");
+  } catch (error) {
+    showStatus(error.message || "Could not send the reset email. Please check the email address.");
+  } finally {
+    $("resetBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, user => {
+  if (user && user.uid === OWNER_UID) {
+    $("loginView").classList.add("hidden");
+    $("adminView").classList.remove("hidden");
+    $("welcome").textContent = "Signed in as " + (user.email || "owner");
+  } else {
+    $("adminView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+  }
+});
+</script>
+</body>
+</html>
