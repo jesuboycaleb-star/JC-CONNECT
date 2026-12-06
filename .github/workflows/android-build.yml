@@ -46,6 +46,48 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Configure Android permissions
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+          ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ns)
+
+          tree = ET.parse(path)
+          root = tree.getroot()
+          attr = "{%s}name" % ns
+
+          permissions = [
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS"
+          ]
+
+          existing = {
+              item.get(attr)
+              for item in root.findall("uses-permission")
+          }
+
+          for permission in permissions:
+              if permission not in existing:
+                  ET.SubElement(
+                      root,
+                      "uses-permission",
+                      {attr: permission}
+                  )
+
+          tree.write(
+              path,
+              encoding="utf-8",
+              xml_declaration=True
+          )
+
+          print("JC CONNECT permissions configured")
+          PY
+
       - name: Sync Android project
         run: npx cap sync android
 
