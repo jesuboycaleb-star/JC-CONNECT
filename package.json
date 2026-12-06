@@ -1,0 +1,13 @@
+{
+  "name": "jc-connect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "ably": "^2.30.0",
+    "firebase-admin": "13.10.0"
+  }
+}
