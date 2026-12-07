@@ -3507,7 +3507,7 @@ $('jcInboxSystemRow')?.addEventListener('click',()=>{
 // JC CONNECT media routing: Firebase authenticates requests; Vercel issues
 // short-lived Blomp S3 URLs; the browser uploads directly to Blomp.
 // Chat attachments deliberately remain on the existing Supabase route.
-const JC_BLOMP_API = 'https://jc-connect-pi.vercel.app/api/blomp';
+const JC_BLOMP_API = 'https://jc-connect-upload.ewomazinoabigail9.workers.dev';
 const jcBlompUrlCache = window.jcBlompUrlCache || (window.jcBlompUrlCache = new Map());
 
 async function jcUploadSupabaseMedia(file, folder, user, onProgress) {
