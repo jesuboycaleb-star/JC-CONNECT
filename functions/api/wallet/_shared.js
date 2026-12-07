@@ -144,4 +144,4 @@ export async function readDoc(url, headers) {
   if (r.status === 404) return null;
   if (!r.ok) throw new Error("Firestore record could not be read");
   return r.json();
-    
+}
