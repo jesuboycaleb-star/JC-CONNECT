@@ -9471,10 +9471,11 @@ send('JC_CONNECT_ACCOUNT',{
   creatorEarningsNaira:Number(data.creatorEarningsNaira||0),
   advertisingBalanceNaira:Number(data.advertisingBalanceNaira||0),
   isOwner:user.uid===OWNER_UID,
-  platformEarningsNaira:user.uid===OWNER_UID
+    platformEarningsNaira:user.uid===OWNER_UID
     ?Number(data.platformEarningsNaira||0)
     :0
   }
+      });
     }catch(error){
       console.error('JC Wallet connection error:',error);
       send('JC_WALLET_BALANCE',{status:'error'});
