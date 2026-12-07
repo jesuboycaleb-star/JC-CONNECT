@@ -9370,6 +9370,7 @@ textarea.jc-comment-input, textarea#commentText, textarea[id*="comment"]{display
 
   const walletOrigin='https://jc-connect.pages.dev';
   const api='https://jc-connect-pi.vercel.app/api/wallet/';
+  const OWNER_UID='QssdDimBbcc4ohioUkOuICV3Dlw2';
 
   let activeUser=null;
   let paymentReturnInProgress=false;
@@ -9466,12 +9467,14 @@ send('JC_CONNECT_ACCOUNT',{
       send('JC_WALLET_BALANCE',{
         status:'ok',
         data:{
-          coinBalance:Number(data.coinBalance||0),
-          creatorEarningsNaira:Number(data.creatorEarningsNaira||0),
-          advertisingBalanceNaira:Number(data.advertisingBalanceNaira||0)
-        }
-      });
-
+  coinBalance:Number(data.coinBalance||0),
+  creatorEarningsNaira:Number(data.creatorEarningsNaira||0),
+  advertisingBalanceNaira:Number(data.advertisingBalanceNaira||0),
+  isOwner:user.uid===OWNER_UID,
+  platformEarningsNaira:user.uid===OWNER_UID
+    ?Number(data.platformEarningsNaira||0)
+    :0
+  }
     }catch(error){
       console.error('JC Wallet connection error:',error);
       send('JC_WALLET_BALANCE',{status:'error'});
