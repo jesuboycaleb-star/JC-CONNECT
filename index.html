@@ -9484,57 +9484,44 @@ send('JC_CONNECT_ACCOUNT',{
 
   // Verify a Paystack return on the main JC CONNECT page.
   async function verifyPaymentReturn(user){
-    if(!validCallback||paymentReturnInProgress||!user)return;
+  if(!validCallback||paymentReturnInProgress||!user)return;
 
-    paymentReturnInProgress=true;
+  paymentReturnInProgress=true;
 
-    try{
-      const idToken=await user.getIdToken(true);
+  try{
+    const idToken=await user.getIdToken(true);
 
-      const response=await fetch(api+'verify',{
-        method:'POST',
-        headers:{
-          'Authorization':'Bearer '+idToken,
-          'Content-Type':'application/json'
-        },
-        body:JSON.stringify({reference:callbackReference})
-      });
+    const response=await fetch(api+'verify',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+idToken,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({reference:callbackReference})
+    });
 
-      const result=await response.json().catch(()=>({}));
+    const result=await response.json().catch(()=>({}));
 
-      if(response.ok&&result.success){
-        await syncWallet(user);
+    if(response.ok&&result.success){
+      await syncWallet(user);
 
-        alert(
-          'Payment successful! '+
-          Number(result.coins||0)+
-          ' JC Coins have been added to your wallet.'
-        );
-      }else{
-catch(error){
-  console.error('JC Wallet payment bridge error:',error);
+      alert(
+        'Payment successful! '+
+        Number(result.coins||0)+
+        ' JC Coins have been added to your wallet.'
+      );
+    }else{
+      console.warn('JC Wallet payment verification:',result);
+      alert(result.error||'Payment verification is pending. Please check your wallet before trying again.');
+    }
 
-  const replyType=
-    event.data.type==='JC_WALLET_SEND_GIFT'
-      ?'JC_WALLET_GIFT_RESULT'
-    :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
-      ?'JC_WALLET_GIFT_HISTORY'
-    :event.data.type==='JC_WALLET_RESOLVE_BANK'
-      ?'JC_WALLET_BANK_RESOLVED'
-    :event.data.type==='JC_WALLET_REQUEST_WITHDRAWAL'
-      ?'JC_WALLET_WITHDRAWAL_RESULT'
-    :event.data.type==='JC_WALLET_CHECK_WITHDRAWAL'
-      ?'JC_WALLET_WITHDRAWAL_STATUS'
-      :'JC_WALLET_PAYMENT_STARTED';
-
-  send(replyType,{
-    success:false,
-    gifts:[],
-    error:'Connection problem. Please try again.'
-  });
-}
-
-  // Messages from the wallet iframe.
+  }catch(error){
+    console.error('JC Wallet payment return verification error:',error);
+    alert('Could not verify your payment right now. Please try again later.');
+  }finally{
+    paymentReturnInProgress=false;
+  }
+  }
   window.addEventListener('message',async(event)=>{
     if(
       event.origin!==walletOrigin||
