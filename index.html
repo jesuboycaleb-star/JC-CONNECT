@@ -9510,24 +9510,28 @@ send('JC_CONNECT_ACCOUNT',{
           ' JC Coins have been added to your wallet.'
         );
       }else{
-        console.error('JC Wallet payment verification:',result);
+catch(error){
+  console.error('JC Wallet payment bridge error:',error);
 
-        alert(
-          result.error||
-          'Payment has not been confirmed yet. '+
-          'Please do not pay again. Contact JC CONNECT support if your wallet is not updated.'
-        );
-      }
+  const replyType=
+    event.data.type==='JC_WALLET_SEND_GIFT'
+      ?'JC_WALLET_GIFT_RESULT'
+    :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
+      ?'JC_WALLET_GIFT_HISTORY'
+    :event.data.type==='JC_WALLET_RESOLVE_BANK'
+      ?'JC_WALLET_BANK_RESOLVED'
+    :event.data.type==='JC_WALLET_REQUEST_WITHDRAWAL'
+      ?'JC_WALLET_WITHDRAWAL_RESULT'
+    :event.data.type==='JC_WALLET_CHECK_WITHDRAWAL'
+      ?'JC_WALLET_WITHDRAWAL_STATUS'
+      :'JC_WALLET_PAYMENT_STARTED';
 
-    }catch(error){
-      console.error('JC Wallet return verification error:',error);
-
-      alert(
-        'We could not confirm your payment right now. '+
-        'Please do not pay again. Try checking your wallet later.'
-      );
-    }
-  }
+  send(replyType,{
+    success:false,
+    gifts:[],
+    error:'Connection problem. Please try again.'
+  });
+}
 
   // Messages from the wallet iframe.
   window.addEventListener('message',async(event)=>{
