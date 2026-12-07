@@ -449,4 +449,243 @@ module.exports = async function handler(req, res) {
 
       await updatePayout(base, headers, payoutUrl, "pending", extra);
       return send(res, 200, {
+        success: true, ...verified });
+    }
+
+    if (action === "request") {
+      const amountNaira = Number(req.body?.amountNaira);
+      const requestId = String(req.body?.requestId || "");
+      if (!Number.isSafeInteger(amountNaira) || amountNaira < 100 || amountNaira > 5000000) {
+        return send(res, 400, { success: false, error: "Enter a whole-naira amount from ₦100 to ₦5,000,000." });
+      }
+      if (!/^[a-f0-9]{32}$/i.test(requestId)) {
+        return send(res, 400, { success: false, error: "Invalid withdrawal request. Please try again." });
+      }
+
+      const reference = "JCPO_" + requestId.toUpperCase();
+      const payoutUrl = docUrl(base, "wallets/" + OWNER_UID + "/withdrawals/" + reference);
+      const previous = await readDoc(payoutUrl, headers);
+      if (previous) {
+        const wallet = await readDoc(walletUrl, headers);
+        return send(res, 200, {
+          success: true,
+          alreadySubmitted: true,
+          reference,
+          status: fieldString(previous.fields?.status),
+          availableOwnerEarningsNaira: fieldNumber(wallet?.fields?.platformEarningsNaira),
+          message: "This withdrawal request already exists. Check its status; do not submit it again."
+        });
+      }
+
+      const verified = await resolveBank(secret, bankCode, accountNumber);
+      const recipientResponse = await fetch("https://api.paystack.co/transferrecipient", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "nuban",
+          name: verified.accountName,
+          account_number: verified.accountNumber,
+          bank_code: verified.bankCode,
+          currency: "NGN"
+        })
+      });
+      const recipientData = await recipientResponse.json().catch(() => ({}));
+      if (!recipientResponse.ok || !recipientData.status || !recipientData.data?.recipient_code) {
+        return send(res, 502, {
+          success: false,
+          error: recipientData.message || "Paystack could not create a test transfer recipient."
+        });
+      }
+
+      const wallet = await readDoc(walletUrl, headers);
+      if (!wallet) return send(res, 409, { success: false, error: "The owner wallet is not initialized." });
+      const available = fieldNumber(wallet.fields?.platformEarningsNaira);
+      const reserved = fieldNumber(wallet.fields?.reservedPlatformEarningsNaira);
+      if (!Number.isFinite(available) || !Number.isFinite(reserved) || available < amountNaira) {
+        return send(res, 400, { success: false, error: "Insufficient available JC CONNECT owner earnings." });
+      }
+
+      const nextAvailable = Math.round((available - amountNaira) * 100) / 100;
+      const nextReserved = Math.round((reserved + amountNaira) * 100) / 100;
+      const now = new Date().toISOString();
+
+      try {
+        await commitWrites(base, headers, [
+          {
+            update: {
+              name: walletUrl,
+              fields: {
+                platformEarningsNaira: { doubleValue: nextAvailable },
+                reservedPlatformEarningsNaira: { doubleValue: nextReserved },
+                updatedAt: { timestampValue: now }
+              }
+            },
+            updateMask: { fieldPaths: ["platformEarningsNaira", "reservedPlatformEarningsNaira", "updatedAt"] },
+            currentDocument: { updateTime: wallet.updateTime }
+          },
+          {
+            update: {
+              name: payoutUrl,
+              fields: {
+                reference: { stringValue: reference },
+                amountNaira: { integerValue: String(amountNaira) },
+                amountKobo: { integerValue: String(amountNaira * 100) },
+                currency: { stringValue: "NGN" },
+                status: { stringValue: "initiating" },
+                bankCode: { stringValue: verified.bankCode },
+                accountName: { stringValue: verified.accountName },
+                accountLast4: { stringValue: verified.accountNumber.slice(-4) },
+                recipientCode: { stringValue: recipientData.data.recipient_code },
+                mode: { stringValue: "test" },
+                createdAt: { timestampValue: now },
+                updatedAt: { timestampValue: now }
+              }
+            },
+            currentDocument: { exists: false }
+          }
+        ]);
+      } catch (error) {
+        const duplicate = await readDoc(payoutUrl, headers).catch(() => null);
+        if (duplicate) {
+          const latestWallet = await readDoc(walletUrl, headers);
+          return send(res, 200, {
+            success: true,
+            alreadySubmitted: true,
+            reference,
+            status: fieldString(duplicate.fields?.status),
+            availableOwnerEarningsNaira: fieldNumber(latestWallet?.fields?.platformEarningsNaira),
+            message: "This withdrawal request already exists. Check its status; do not submit it again."
+          });
+        }
+        throw error;
+      }
+
+      let transferResponse;
+      let transferData;
+      try {
+        transferResponse = await fetch("https://api.paystack.co/transfer", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: "balance",
+            amount: amountNaira * 100,
+            recipient: recipientData.data.recipient_code,
+            reason: "JC CONNECT owner platform commission",
+            reference
+          })
+        });
+        transferData = await transferResponse.json().catch(() => ({}));
+      } catch (networkError) {
+        await updatePayout(base, headers, payoutUrl, "unknown").catch(() => {});
+        return send(res, 202, {
+          success: true, reference, status: "unknown",
+          availableOwnerEarningsNaira: nextAvailable,
+          message: "Paystack's response was interrupted. The amount remains reserved. Check status before trying again."
+        });
+      }
+
+      if (!transferResponse.ok || !transferData.status) {
+        await updatePayout(base, headers, payoutUrl, "unknown", {
+          paystackMessage: { stringValue: String(transferData.message || "Paystack response needs status verification.").slice(0, 300) }
+        }).catch(() => {});
+        return send(res, 202, {
+          success: true, reference, status: "unknown",
+          availableOwnerEarningsNaira: nextAvailable,
+          message: "Paystack did not confirm the transfer result. The amount remains reserved. Check status before trying again."
+        });
+      }
+
+      const transferCode = String(transferData.data?.transfer_code || "");
+      const paystackStatus = String(transferData.data?.status || "pending").toLowerCase();
+      const extra = { paystackStatus: { stringValue: paystackStatus } };
+      if (transferCode) extra.transferCode = { stringValue: transferCode };
+
+      if (paystackStatus === "success" || paystackStatus === "failed" || paystackStatus === "reversed") {
+        const settled = await settlePayout(base, headers, walletUrl, payoutUrl, paystackStatus, extra);
+        const succeeded = settled.status === "success";
+        return send(res, 200, {
+          success: succeeded,
+          reference,
+          status: settled.status,
+          availableOwnerEarningsNaira: settled.available,
+          message: succeeded
+            ? "Paystack confirmed the test transfer."
+            : "Paystack reported a failed or reversed test transfer. The reserved amount was returned."
+        });
+      }
+
+      await updatePayout(base, headers, payoutUrl, "pending", extra);
+      return send(res, 200, {
+        success: true, reference, status: "pending",
+        availableOwnerEarningsNaira: nextAvailable,
+        message: "Test transfer request accepted and is pending confirmation."
+      });
+    }
+
+    if (action === "status") {
+      const reference = String(req.body?.reference || "");
+      if (!/^JCPO_[A-F0-9]{32}$/.test(reference)) {
+        return send(res, 400, { success: false, error: "Invalid withdrawal reference." });
+      }
+      const payoutUrl = docUrl(base, "wallets/" + OWNER_UID + "/withdrawals/" + reference);
+      const payout = await readDoc(payoutUrl, headers);
+      if (!payout) return send(res, 404, { success: false, error: "Withdrawal record was not found." });
+
+      const oldStatus = fieldString(payout.fields?.status);
+      const wallet = await readDoc(walletUrl, headers);
+      const available = fieldNumber(wallet?.fields?.platformEarningsNaira);
+      if (["success", "failed", "reversed", "refunded"].includes(oldStatus)) {
+        return send(res, 200, {
+          success: oldStatus === "success", reference, status: oldStatus,
+          availableOwnerEarningsNaira: available,
+          message: "This withdrawal has already been settled."
+        });
+      }
+
+      const verifyResponse = await fetch(
+        "https://api.paystack.co/transfer/verify/" + encodeURIComponent(reference),
+        { headers: { Authorization: "Bearer " + secret } }
+      );
+      const verifyData = await verifyResponse.json().catch(() => ({}));
+      if (!verifyResponse.ok || !verifyData.status || !verifyData.data) {
+        return send(res, 200, {
+          success: true, reference, status: oldStatus || "unknown",
+          availableOwnerEarningsNaira: available,
+          message: "Paystack has not provided a final transfer status. The amount remains reserved; check again later."
+        });
+      }
+
+      const paystackStatus = String(verifyData.data.status || "pending").toLowerCase();
+      const extra = { paystackStatus: { stringValue: paystackStatus } };
+      if (verifyData.data.transfer_code) {
+        extra.transferCode = { stringValue: String(verifyData.data.transfer_code) };
+      }
+
+      if (paystackStatus === "success" || paystackStatus === "failed" || paystackStatus === "reversed") {
+        const settled = await settlePayout(base, headers, walletUrl, payoutUrl, paystackStatus, extra);
+        const succeeded = settled.status === "success";
+        return send(res, 200, {
+          success: succeeded, reference, status: settled.status,
+          availableOwnerEarningsNaira: settled.available,
+          message: succeeded
+            ? "Paystack confirmed the transfer as successful."
+            : "Paystack confirmed the transfer failed or was reversed. The reserved amount was returned."
+        });
+      }
+
+      await updatePayout(base, headers, payoutUrl, "pending", extra);
+      return send(res, 200, {
+        success: true, reference, status: "pending",
+        availableOwnerEarningsNaira: available,
+        message: "The transfer is still pending. Its amount remains reserved."
+      });
+    }
+
+    return send(res, 400, { success: false, error: "Unsupported withdrawal action." });
+  } catch (error) {
+    console.error("JC wallet withdrawal error:", error);
+    return send(res, 500, { success: false, error: error.message || "Withdrawal service error." });
+  }
+};
+          
   
