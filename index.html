@@ -8839,8 +8839,62 @@ card.disabled = false;
  {urls:'stun:stun1.l.google.com:19302'}
 ]});
   call.cameraStream=stream;stream.getTracks().forEach(track=>call.pc.addTrack(track,stream));const local=$('jcLocalVideo');if(local&&kind==='video')local.srcObject=stream;
-  const remote=new MediaStream();call.remoteStream=remote;call.pc.ontrack=e=>{e.streams?.[0]?.getTracks().forEach(t=>remote.addTrack(t));if(!e.streams?.length)remote.addTrack(e.track);const rv=$('jcRemoteVideo'),ra=$('jcRemoteAudio');if(kind==='video'&&rv)rv.srcObject=remote;else if(ra)ra.srcObject=remote;setCallStatus('Connected · '+peerName);};
-  call.pc.oniceconnectionstatechange=()=>{const state=call.pc.iceConnectionState;if(state==='connected'||state==='completed')setCallStatus('Connected · '+peerName);else if(state==='checking')setCallStatus('Connecting…');else if(state==='failed')setCallStatus('Connection failed. A TURN relay may be required on this network.');else if(state==='disconnected')setCallStatus('Connection interrupted…');};
+const remote=new MediaStream();
+call.remoteStream=remote;
+
+call.pc.ontrack=async e=>{
+  const tracks=e.streams?.[0]?.getTracks()||[e.track];
+
+  tracks.forEach(track=>{
+    if(!remote.getTracks().some(existing=>existing.id===track.id)){
+      remote.addTrack(track);
+    }
+  });
+
+  const rv=$('jcRemoteVideo');
+  const ra=$('jcRemoteAudio');
+
+  try{
+    if(kind==='video'&&rv){
+      rv.srcObject=remote;
+      rv.muted=false;
+      rv.volume=1;
+      rv.autoplay=true;
+      rv.playsInline=true;
+      await rv.play();
+    }else if(ra){
+      ra.srcObject=remote;
+      ra.muted=false;
+      ra.volume=1;
+      ra.autoplay=true;
+      await ra.play();
+    }
+
+    setCallStatus('Connected · '+peerName);
+  }catch(error){
+    console.warn('JC remote audio playback blocked:',error);
+    setCallStatus('Connected · Tap speaker if you cannot hear.');
+  }
+
+  e.track.onunmute=()=>{
+    console.log('JC remote track is active:',e.track.kind);
+  };
+};
+
+call.pc.oniceconnectionstatechange=()=>{
+  const state=call.pc.iceConnectionState;
+
+  if(state==='connected'||state==='completed'){
+    setCallStatus('Connected · '+peerName);
+  }else if(state==='checking'){
+    setCallStatus('Connecting…');
+  }else if(state==='failed'){
+    setCallStatus('Connection failed. A TURN relay may be required on this network.');
+  }else if(state==='disconnected'){
+    setCallStatus('Connection interrupted…');
+  }
+};
+
   call.pc.onicecandidate=e=>{if(e.candidate&&call.localCandidateCollection)addIceCandidate(call,call.localCandidateCollection,e.candidate);};
  }
  function watchCallDocument(call){call.unsubDoc=call.api.onSnapshot(call.callRef,async snap=>{if(!snap.exists())return;const data=snap.data();if(call.role==='caller'&&data.answer&&!call.answerApplied){call.answerApplied=true;stopRingback(call);if(call.ringTimeout){clearTimeout(call.ringTimeout);call.ringTimeout=null;}try{await call.pc.setRemoteDescription(new RTCSessionDescription(data.answer));await flushCandidates(call);}catch(e){console.error('Call answer could not be applied',e);setCallStatus('Could not connect the call.');}}if(['accepted'].includes(data.status)&&call.role==='caller'){stopRingback(call);if(call.ringTimeout){clearTimeout(call.ringTimeout);call.ringTimeout=null;}}if(['ended','rejected','cancelled','missed'].includes(data.status)){stopRingback(call);if(call.ringTimeout){clearTimeout(call.ringTimeout);call.ringTimeout=null;}setCallStatus(data.status==='rejected'?'Call declined':data.status==='missed'?'No answer':'Call ended');setTimeout(()=>{if(activeCall===call)cleanupCall();},1200);}});}
