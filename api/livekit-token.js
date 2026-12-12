@@ -1,13 +1,38 @@
+
 'use strict';
 
 const admin = require('firebase-admin');
 const { AccessToken } = require('livekit-server-sdk');
 
+// JC CONNECT trusted frontend
+const ALLOWED_ORIGINS = new Set([
+  'https://jc-connect.pages.dev'
+]);
+
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Authorization, Content-Type'
+  );
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
+
 function getFirebaseAdmin() {
   if (admin.apps.length) return admin;
 
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is missing');
+
+  if (!raw) {
+    throw new Error('FIREBASE_SERVICE_ACCOUNT is missing');
+  }
 
   const serviceAccount = JSON.parse(raw);
 
@@ -27,6 +52,9 @@ function reply(res, status, data) {
 }
 
 module.exports = async function handler(req, res) {
+  applyCors(req, res);
+
+  // Handle browser CORS preflight
   if (req.method === 'OPTIONS') {
     res.setHeader('Allow', 'POST, OPTIONS');
     return res.status(204).end();
@@ -34,6 +62,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST, OPTIONS');
+
     return reply(res, 405, {
       success: false,
       error: 'Method not allowed'
@@ -74,6 +103,7 @@ module.exports = async function handler(req, res) {
     const uid = decoded.uid;
 
     const body = req.body || {};
+
     const roomName = typeof body.roomName === 'string'
       ? body.roomName.trim()
       : '';
@@ -197,4 +227,3 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-      
