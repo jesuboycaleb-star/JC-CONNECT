@@ -280,6 +280,7 @@ function showView(id){
  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="creator")requestCreatorGiftHistory();
+ if(id==="history")requestTransactionHistory();
 }
 function requestCreatorGiftHistory(){
  const status=document.getElementById("creator-status");
