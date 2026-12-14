@@ -151,10 +151,8 @@ module.exports = async function handler(req, res) {
       throw new Error("Payment server configuration is incomplete");
     }
 
-    // Authenticate the member.
     const uid = await authenticate(idToken);
 
-    // Verify the payment directly with Paystack.
     const paystackResponse = await fetch(
       "https://api.paystack.co/transaction/verify/" +
       encodeURIComponent(reference),
@@ -197,7 +195,6 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Connect securely to the correct Firebase project.
     const account = getServiceAccount();
     const projectId = process.env.FIREBASE_PROJECT_ID || account.project_id;
 
@@ -212,19 +209,26 @@ module.exports = async function handler(req, res) {
       encodeURIComponent(projectId) +
       "/databases/(default)/documents";
 
-    const walletName = base + "/wallets/" + encodeURIComponent(uid);
-    const ledgerName = base + "/wallets/" +
-      encodeURIComponent(uid) + "/transactions/" +
+    // Full URLs are used for Firestore REST requests.
+    const walletUrl = base + "/wallets/" + encodeURIComponent(uid);
+    const ledgerUrl = walletUrl + "/transactions/" +
       encodeURIComponent(reference);
+
+    // Commit resource names must start with projects/, not https://.
+    const walletResourceName =
+      "projects/" + projectId +
+      "/databases/(default)/documents/wallets/" +
+      uid;
+
+    const ledgerResourceName =
+      walletResourceName + "/transactions/" + reference;
 
     const headers = {
       Authorization: "Bearer " + accessToken,
       "Content-Type": "application/json"
     };
 
-    // Duplicate protection: an existing ledger entry means
-    // this payment has already been credited.
-    const ledgerCheck = await fetch(ledgerName, { headers });
+    const ledgerCheck = await fetch(ledgerUrl, { headers });
 
     if (ledgerCheck.ok) {
       return send(res, 200, {
@@ -238,8 +242,7 @@ module.exports = async function handler(req, res) {
       throw new Error("Could not check wallet payment history");
     }
 
-    // Read the current wallet and its update timestamp.
-    const walletResponse = await fetch(walletName, { headers });
+    const walletResponse = await fetch(walletUrl, { headers });
 
     if (!walletResponse.ok) {
       throw new Error("Wallet record could not be found");
@@ -260,8 +263,6 @@ module.exports = async function handler(req, res) {
 
     const now = new Date().toISOString();
 
-    // Atomically update the wallet and create its payment ledger entry.
-    // The wallet updateTime and create-only ledger prevent duplicate credits.
     const commitResponse = await fetch(base + ":commit", {
       method: "POST",
       headers,
@@ -269,7 +270,7 @@ module.exports = async function handler(req, res) {
         writes: [
           {
             update: {
-              name: walletName,
+              name: walletResourceName,
               fields: {
                 coinBalance: {
                   integerValue: String(newBalance)
@@ -288,7 +289,7 @@ module.exports = async function handler(req, res) {
           },
           {
             update: {
-              name: ledgerName,
+              name: ledgerResourceName,
               fields: {
                 reference: { stringValue: reference },
                 uid: { stringValue: uid },
@@ -319,8 +320,7 @@ module.exports = async function handler(req, res) {
     if (!commitResponse.ok) {
       const details = await commitResponse.text();
 
-      // Another request may have completed this exact payment.
-      const duplicateCheck = await fetch(ledgerName, { headers });
+      const duplicateCheck = await fetch(ledgerUrl, { headers });
 
       if (duplicateCheck.ok) {
         return send(res, 200, {
