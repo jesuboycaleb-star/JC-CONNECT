@@ -289,6 +289,17 @@ function requestCreatorGiftHistory(){
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function requestTransactionHistory(){
+ const list=document.getElementById("history-list");
+ if(!list)return;
+
+ list.innerHTML='<div class="empty"><b>Loading transaction history...</b></div>';
+ walletHistoryLoading=true;
+
+ window.parent.postMessage({
+  type:"JC_WALLET_LOAD_TRANSACTION_HISTORY"
+ },"https://jc-connect.pages.dev");
+ }
 function filteredCreatorGifts(){
  const now=Date.now();
  const span=creatorPeriod==="daily"?86400000:creatorPeriod==="weekly"?7*86400000:30*86400000;
