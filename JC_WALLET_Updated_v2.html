@@ -301,6 +301,60 @@ function requestTransactionHistory(){
   type:"JC_WALLET_LOAD_TRANSACTION_HISTORY"
  },"https://jc-connect.pages.dev");
  }
+function renderTransactionHistory(){
+ const list=document.getElementById("history-list");
+ if(!list)return;
+
+ const rows=walletTransactions.filter(item=>{
+  if(walletHistoryFilter==="all")return true;
+  if(walletHistoryFilter==="funding")return item.kind==="funding";
+  if(walletHistoryFilter==="gifts")return item.kind==="gifts"||item.kind==="received_gifts";
+  if(walletHistoryFilter==="withdrawals")return item.kind==="withdrawals";
+  return true;
+ });
+
+ if(!rows.length){
+  list.innerHTML='<div class="empty"><div class="symbol">◷</div><b>No transactions found</b><p>Your verified wallet activity will appear here.</p></div>';
+  return;
+ }
+
+ list.innerHTML=rows.map(item=>{
+  const kind=item.kind||"";
+  const title=kind==="funding"?"Wallet funding":
+   kind==="gifts"?"Gift sent":
+   kind==="received_gifts"?"Gift received":
+   kind==="withdrawals"?"Withdrawal":"Wallet activity";
+
+  const details=[
+   item.giftName,
+   item.senderName&&("From: "+item.senderName),
+   item.recipientName&&("To: "+item.recipientName),
+   item.reference&&("Ref: "+item.reference)
+  ].filter(Boolean).map(safeText).join(" · ");
+
+  let dateText="";
+  const rawDate=item.createdAt;
+  const dateValue=rawDate&&typeof rawDate==="object"?(rawDate.seconds||rawDate._seconds):rawDate;
+  if(dateValue){
+   const parsedDate=new Date(typeof dateValue==="number"?(dateValue<100000000000?dateValue*1000:dateValue):dateValue);
+   if(!isNaN(parsedDate.getTime()))dateText=parsedDate.toLocaleString();
+  }
+
+  const amount=Number(item.amountNaira||0);
+  const coins=Number(item.coins||0);
+  const amountText=amount>0?money(amount):"";
+  const coinText=coins>0?coins.toLocaleString()+" JC Coins":"";
+  const status=safeText(item.status||"Recorded");
+
+  return '<div class="rowcard">'+
+   '<strong>'+safeText(item.emoji||"◷")+' '+title+'</strong>'+
+   '<p>'+details+'</p>'+
+   '<p>'+[amountText,coinText].filter(Boolean).join(" · ")+'</p>'+
+   '<p>Status: '+status+'</p>'+
+   '<p class="muted">'+safeText(dateText)+'</p>'+
+   '</div>';
+ }).join("");
+ }
 function filteredCreatorGifts(){
  const now=Date.now();
  const span=creatorPeriod==="daily"?86400000:creatorPeriod==="weekly"?7*86400000:30*86400000;
