@@ -10846,10 +10846,12 @@ send('JC_CONNECT_ACCOUNT',{
 
     if(!user){
       const replyType=event.data.type==='JC_WALLET_SEND_GIFT'
-        ?'JC_WALLET_GIFT_RESULT'
-        :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
-          ?'JC_WALLET_GIFT_HISTORY'
-          :'JC_WALLET_PAYMENT_STARTED';
+  ?'JC_WALLET_GIFT_RESULT'
+  :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
+    ?'JC_WALLET_GIFT_HISTORY'
+    :event.data.type==='JC_WALLET_LOAD_TRANSACTION_HISTORY'
+      ?'JC_WALLET_TRANSACTION_HISTORY'
+      :'JC_WALLET_PAYMENT_STARTED';
       send(replyType,{
         success:false,
         gifts:[],
@@ -11021,7 +11023,25 @@ if(event.data.type==='JC_WALLET_CHECK_WITHDRAWAL'){
         }
         return;
       }
+      if(event.data.type==='JC_WALLET_LOAD_TRANSACTION_HISTORY'){
+  const response=await fetch('https://jc-connect.pages.dev/api/wallet/history',{
+    method:'POST',
+    headers:{
+      'Authorization':'Bearer '+idToken,
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify({})
+  });
 
+  const result=await response.json().catch(()=>({}));
+
+  send('JC_WALLET_TRANSACTION_HISTORY',{
+    success:!!(response.ok&&result.success),
+    transactions:Array.isArray(result.transactions)?result.transactions:[],
+    error:result.error||''
+  });
+  return;
+  }
       if(event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'){
         const response=await fetch(api+'gift',{
           method:'POST',
@@ -11046,10 +11066,12 @@ if(event.data.type==='JC_WALLET_CHECK_WITHDRAWAL'){
       console.error('JC Wallet payment bridge error:',error);
 
       const replyType=event.data.type==='JC_WALLET_SEND_GIFT'
-        ?'JC_WALLET_GIFT_RESULT'
-        :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
-          ?'JC_WALLET_GIFT_HISTORY'
-          :'JC_WALLET_PAYMENT_STARTED';
+  ?'JC_WALLET_GIFT_RESULT'
+  :event.data.type==='JC_WALLET_LOAD_GIFT_HISTORY'
+    ?'JC_WALLET_GIFT_HISTORY'
+    :event.data.type==='JC_WALLET_LOAD_TRANSACTION_HISTORY'
+      ?'JC_WALLET_TRANSACTION_HISTORY'
+      :'JC_WALLET_PAYMENT_STARTED';
       send(replyType,{
         success:false,
         gifts:[],
