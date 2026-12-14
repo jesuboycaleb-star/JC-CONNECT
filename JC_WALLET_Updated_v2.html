@@ -895,8 +895,8 @@ document.querySelectorAll("[data-setting]").forEach(button=>{
 document.querySelectorAll("[data-history-filter]").forEach(button=>{
  button.addEventListener("click",()=>{
   document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
-  const list=document.getElementById("history-list");
-  list.innerHTML='<div class="empty"><div class="symbol">◷</div><b>No records available here yet</b><p>Only verified wallet ledger records should appear in transaction history.</p></div>';
+  walletHistoryFilter=button.dataset.historyFilter;
+  renderTransactionHistory();
  });
 });
 
