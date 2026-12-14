@@ -663,6 +663,20 @@ window.addEventListener("message",event=>{
   renderCreatorGiftRows(filteredCreatorGifts());
   updateCreatorStats();
  }
+  if(event.data.type==="JC_WALLET_TRANSACTION_HISTORY"){
+   walletHistoryLoading=false;
+
+   const list=document.getElementById("history-list");
+
+   if(!event.data.success){
+    if(list)list.innerHTML='<div class="empty"><b>Could not load transaction history</b><p>'+safeText(event.data.error||"Please refresh and try again.")+'</p></div>';
+    return;
+   }
+
+   walletTransactions=Array.isArray(event.data.transactions)?event.data.transactions:[];
+   walletHistoryLoaded=true;
+   renderTransactionHistory();
+   }
  if(event.data.type==="JC_WALLET_PAYMENT_STARTED"){
   if(!event.data.success){
    alert(event.data.error||"Unable to start payment. Please try again.");
