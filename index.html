@@ -9125,9 +9125,13 @@ function showJCLiveGiftBurst(gift, senderName, recipientUid, recipientName) {
   };
 
   const coins = Number(gift.coins) || 0;
-  const config = effects[gift.name] || ["🎁","✨","💫","rise"];
-  const [mainSymbol, particleA, particleB, motion] = config;
+const config = effects[gift.name] || ["🎁","✨","💫","rise"];
 
+const [mainSymbol, particleA, particleB, defaultMotion] = config;
+
+// Connect the catalogue gift to its matching visual effect.
+const motion = gift.animation || defaultMotion;
+gift.animation = motion;
   const tier = coins >= 3000 ? "legendary"
     : coins >= 1000 ? "premium"
     : coins >= 300 ? "epic"
