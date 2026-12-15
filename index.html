@@ -7071,7 +7071,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     }catch(err){console.warn(err);}
   }
   // A local camera preview is not a broadcast. Do not fabricate viewers or chat activity.
-  if($('jcLiveViewerCount'))$('jcLiveViewerCount').textContent='0';
+  if($('jcLiveShowViewers'))$('jcLiveShowViewers').textContent='0';
   const liveNote=document.querySelector('.jc-live-preview-note');
   if(liveNote){liveNote.textContent='';liveNote.hidden=true;}
   const liveVideo=$('jcLiveFullVideo');
@@ -8104,7 +8104,7 @@ $('musicPost')?.addEventListener('click',()=>{
     if (input) input.value = '';
     const likes = $('jcLiveLikeCount');
     if (likes) likes.textContent = '0';
-    const viewers = $('jcLiveViewerCount');
+    const viewers = $('jcLiveShowViewers');
     if (viewers) viewers.textContent = '0';
   }
   function clearLiveHeartbeat() { if (lkHeartbeatTimer) { clearInterval(lkHeartbeatTimer); lkHeartbeatTimer = null; } }
@@ -8768,8 +8768,7 @@ lkRoom.on(sdk.RoomEvent.ParticipantConnected, participant => {
     if(role==='viewer')watchViewerSession(roomName);
   }
   function updateViewerCount() {
-    if ($('jcLiveViewerCount') && lkRoom) $('jcLiveViewerCount').textContent = String(lkRoom.remoteParticipants.size + (lkRole === 'viewer' ? 1 : 0));
-    if (lkRole === 'host' && lkRoomName) { const fb = window.jcFirebase; fb.setDoc(fb.doc(fb.db, 'liveSessions', lkRoomName), { viewerCount: lkRoom.remoteParticipants.size, updatedAt: fb.serverTimestamp() }, { merge: true }).catch(() => {}); }
+    if ($('jcLiveShowViewers') && lkRoom) $('jcLiveShowViewers').textContent = String(lkRoom.remoteParticipants.size + (lkRole === 'viewer' ? 1 : 0));    if (lkRole === 'host' && lkRoomName) { const fb = window.jcFirebase; fb.setDoc(fb.doc(fb.db, 'liveSessions', lkRoomName), { viewerCount: lkRoom.remoteParticipants.size, updatedAt: fb.serverTimestamp() }, { merge: true }).catch(() => {}); }
   }
   function watchComments(roomName) {
     const fb = window.jcFirebase;
@@ -9206,8 +9205,8 @@ card.disabled = false;
       console.info('JC Live follower notifications:',followerNoticeResult);
       configureGuestStage('host');
       const note = document.querySelector('.jc-live-preview-note'); if (note) note.textContent = 'LIVE · Your followers can now join';
-      const status = document.querySelector('.jc-live-host small'); if (status) status.innerHTML = '<span class="jc-live-dot"></span> LIVE · <b id="jcLiveViewerCount">0</b> viewers';
-      addStatus('You are now LIVE.');
+     const status = document.querySelector('.jc-live-host small'); if (status) status.innerHTML = '<span class="jc-live-dot"></span> LIVE · <button type="button" id="jcLiveShowViewers" style="border:0;background:transparent;color:#fff;font-weight:900;padding:0;text-decoration:underline">0</button> viewers'
+       ;addStatus('You are now LIVE.');
     } catch (err) {
       console.error('JC Live host error:', err);
       const detail=err?.message||String(err);
