@@ -595,6 +595,50 @@ document.querySelectorAll("[data-action]").forEach(button=>{
    const verifyButton=document.getElementById("verify-withdraw-bank");
    const submitButton=document.getElementById("owner-withdraw-submit");
    const bankStatus=document.getElementById("withdraw-bank-status");
+   const bankTrigger=document.getElementById("bank-picker-trigger");
+const bankPanel=document.getElementById("bank-picker-panel");
+const bankSearch=document.getElementById("withdraw-bank-search");
+const bankOptions=document.getElementById("bank-picker-options");
+const bankSelected=document.getElementById("bank-picker-selected");
+const bankSelect=document.getElementById("withdraw-bank");
+
+function renderBankOptions(){
+ bankOptions.innerHTML="";
+ const query=bankSearch.value.trim().toLowerCase();
+ const matches=Array.from(bankSelect.options).filter(option=>
+  option.value && option.textContent.toLowerCase().includes(query)
+ );
+
+ if(!matches.length){
+  bankOptions.textContent="No matching bank found.";
+  return;
+ }
+
+ matches.forEach(option=>{
+  const item=document.createElement("button");
+  item.type="button";
+  item.textContent=option.textContent;
+  item.style.cssText="display:block;width:100%;padding:13px;text-align:left;background:white;border:0;border-bottom:1px solid #eee;color:#183253;font:inherit;";
+  item.addEventListener("click",()=>{
+   bankSelect.value=option.value;
+   bankSelected.textContent=option.textContent;
+   bankPanel.hidden=true;
+   bankSearch.value="";
+   bankSelect.dispatchEvent(new Event("change"));
+  });
+  bankOptions.appendChild(item);
+ });
+}
+
+bankTrigger.addEventListener("click",()=>{
+ bankPanel.hidden=!bankPanel.hidden;
+ if(!bankPanel.hidden){
+  bankSearch.focus();
+  renderBankOptions();
+ }
+});
+
+bankSearch.addEventListener("input",renderBankOptions);
    window.parent.postMessage({type:"JC_WALLET_LOAD_BANKS"},"https://jc-connect.pages.dev");
    verifyButton.addEventListener("click",()=>{
     const bankCode=form.elements.bankCode.value;
