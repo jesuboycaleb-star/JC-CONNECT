@@ -7371,7 +7371,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
       const val=stored(group,item,'');
       body='<div class="jc-setting-card"><label for="jcSettingValue">Preference</label><input class="jc-setting-input" id="jcSettingValue" type="text" value="'+safe(val)+'" placeholder="Enter your preference"><p class="jc-setting-help">Your choice will be saved to your JC CONNECT account settings.</p></div>';
     }
-    const noSaveItems=['Account Information','Password','Passkey','Delete or Deactivate account','Share profile','Security check up','Manage device','Account deleted','Manage post','Live Event','Blocked account','Following list','Liked video','Viewer','Free up space','Help Center','Contact Support','Privacy Center','Community Guidelines','Terms & Policies','About JC CONNECT','Term and policies','Log out / Sign out','Appearance'];
+    const noSaveItems=['Notification Settings','Account Information','Password','passkey','Delete or Deactivate account','Share profile','Security check up','Manage device','Account deleted','Manage post','Live Event','Blocked account','Following list','Liked video','Viewer','Free up space','Help Center','Contact Support','Privacy Center','Community Guidelines','Terms & Policies','About JC CONNECT','Term and policies','Log out / Sign out','Appearance'];
     detailBody.innerHTML=body+(noSaveItems.includes(item)?'':'<button type="button" class="jc-setting-primary jc-setting-save" id="jcSaveSettingValue">Save changes</button>')+'<p id="jcSettingSaveStatus" class="jc-setting-status" aria-live="polite"></p>';
     $('jcSaveAppearance')?.addEventListener('click',async()=>{
       const theme=document.querySelector('input[name="jcThemeChoice"]:checked')?.value||'light';
