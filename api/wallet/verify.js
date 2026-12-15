@@ -189,7 +189,8 @@ module.exports = async function handler(req, res) {
       nairaAmount < 100 ||
       nairaAmount > 5000000 ||
       Math.round((nairaAmount / 15) * 100) / 100 !== coins ||
-      payment.amount !== nairaAmount * 100
+            payment.amount !== nairaAmount * 100
+    ) {
       return send(res, 400, {
         error: "Payment details could not be validated."
       });
@@ -272,8 +273,9 @@ module.exports = async function handler(req, res) {
             update: {
               name: walletResourceName,
               fields: {
-                coinBalance: {
-                  integerValue: String(newBalance)
+                               coinBalance: Number.isInteger(newBalance)
+                  ? { integerValue: String(newBalance) }
+                  : { doubleValue: newBalance },
                 },
                 updatedAt: {
                   timestampValue: now
