@@ -175,14 +175,14 @@ async function findCreator(base, headers, handle) {
   const normalize = v => String(v || "").trim().replace(/^@/, "").toLowerCase();
 const wanted = normalize(handle);
 
-    const docs = (Array.isArray(rows) ? rows : [])
+      const docs = (Array.isArray(rows) ? rows : [])
     .filter(x => x.document)
     .map(x => x.document)
     .filter(d =>
       normalize(value(d.fields?.handle)) === wanted ||
-      normalize(value(d.fields?.displayName)) === wanted
+      normalize(value(d.fields?.displayName)) === wanted ||
+      normalize(value(d.fields?.firstName)) === wanted
     );
-
   if (!docs.length) {
     throw new Error("No JC CONNECT account was found for " + handle + ".");
   }
