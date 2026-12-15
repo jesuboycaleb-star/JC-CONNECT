@@ -9190,53 +9190,254 @@ function showJCLiveGiftBurst(gift, senderName) {
 
     let frames;
 
+    
+    const move = (x, y, scale = 1, rotate = 0) =>
+      `translate(${x}px,${y}px) scale(${scale}) rotate(${rotate}deg)`;
+
     switch (motion) {
       case "rain":
       case "fall":
       case "explode":
         frames = [
-          {transform:"translate(0,-100px) scale(.3)",opacity:0},
-          {transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(180deg)`,opacity:1},
-          {transform:`translate(${dx*1.4}px,${dy+160}px) rotate(360deg)`,opacity:0}
+          {transform:move(0,-130,.2),opacity:0},
+          {transform:move(dx,dy,1.4,180),opacity:1},
+          {transform:move(dx*1.4,dy+190,.3,360),opacity:0}
         ];
         break;
+
+      case "pulse":
+      case "heart":
+      case "beat":
+        frames = [
+          {transform:move(0,0,.1),opacity:0},
+          {transform:move(dx*.2,dy*.2,1.7,12),opacity:1},
+          {transform:move(0,0,.2,-12),opacity:0}
+        ];
+        break;
+
+      case "steam":
+        frames = [
+          {transform:move(0,60,.3),opacity:0},
+          {transform:move(dx*.2,-60,1.1,-12),opacity:1},
+          {transform:move(dx*.4,-170,.3,15),opacity:0}
+        ];
+        break;
+
+      case "bloom":
+        frames = [
+          {transform:move(0,0,.05,-90),opacity:0},
+          {transform:move(dx*.2,dy*.2,1.6,35),opacity:1},
+          {transform:move(dx*.6,dy*.6,.6,100),opacity:0}
+        ];
+        break;
+
+      case "rise":
+      case "royal":
+      case "agbada":
+      case "wear":
+        frames = [
+          {transform:move(0,150,.15),opacity:0},
+          {transform:move(0,0,1.6),opacity:1},
+          {transform:move(0,-30,1.2),opacity:1},
+          {transform:move(0,-170,.2),opacity:0}
+        ];
+        break;
+
+      case "shine":
+      case "twinkle":
+        frames = [
+          {transform:move(0,0,.1),opacity:0},
+          {transform:move(dx*.3,dy*.3,1.8,180),opacity:1},
+          {transform:move(dx*.6,dy*.6,.05,360),opacity:0}
+        ];
+        break;
+
+      case "float":
+        frames = [
+          {transform:move(dx*.1,110,.3),opacity:0},
+          {transform:move(dx*.3,-30,1.2,8),opacity:1},
+          {transform:move(dx*.6,-180,.6,-8),opacity:0}
+        ];
+        break;
+
+      case "swing":
+      case "beads":
+        frames = [
+          {transform:move(0,-50,.3,-55),opacity:0},
+          {transform:move(dx*.2,dy*.2,1.4,45),opacity:1},
+          {transform:move(-dx*.2,dy*.4,.5,-45),opacity:0}
+        ];
+        break;
+
+      case "dance":
+      case "party":
+        frames = [
+          {transform:move(-90,30,.3,-35),opacity:0},
+          {transform:move(35,-35,1.4,35),opacity:1},
+          {transform:move(-35,40,1,-25),opacity:1},
+          {transform:move(100,-90,.2,45),opacity:0}
+        ];
+        break;
+
+      case "strum":
+      case "serenade":
+      case "sing":
+        frames = [
+          {transform:move(-100,30,.2,-25),opacity:0},
+          {transform:move(0,-20,1.5,18),opacity:1},
+          {transform:move(100,-100,.2,55),opacity:0}
+        ];
+        break;
+
+      case "disco":
       case "orbit":
       case "cosmos":
       case "galaxy":
-      case "disco":
         frames = [
-          {transform:"translate(0,0) rotate(0deg) scale(.5)",opacity:0},
-          {transform:`translate(${dx}px,${dy}px) rotate(180deg) scale(1.4)`,opacity:1},
-          {transform:`translate(${-dx}px,${-dy}px) rotate(360deg) scale(.6)`,opacity:0}
+          {transform:move(dx*.1,dy*.1,.2,-180),opacity:0},
+          {transform:move(dx,dy,1.5,180),opacity:1},
+          {transform:move(-dx,-dy,.3,540),opacity:0}
         ];
         break;
+
+      case "spin":
+      case "ring":
+        frames = [
+          {transform:move(0,70,.2,-360),opacity:0},
+          {transform:move(dx*.2,dy*.2,1.5,180),opacity:1},
+          {transform:move(0,-90,.2,720),opacity:0}
+        ];
+        break;
+
+      case "open":
+      case "treasure":
+        frames = [
+          {transform:move(0,70,.15,-90),opacity:0},
+          {transform:move(0,0,1.5,0),opacity:1},
+          {transform:move(0,-100,.4,90),opacity:0}
+        ];
+        break;
+
+      case "fabric":
+      case "couple":
+      case "story":
+        frames = [
+          {transform:move(-140,50,.2,-30),opacity:0},
+          {transform:move(-30,0,1.3,-8),opacity:1},
+          {transform:move(30,0,1.3,8),opacity:1},
+          {transform:move(140,-70,.2,30),opacity:0}
+        ];
+        break;
+
+      case "fly":
+      case "sail":
+        frames = [
+          {transform:move(-190,50,.3,-15),opacity:0},
+          {transform:move(0,-20,1.4,5),opacity:1},
+          {transform:move(190,-80,.2,15),opacity:0}
+        ];
+        break;
+
       case "race":
       case "sprint":
-      case "fly":
-      case "sing":
         frames = [
-          {transform:`translate(${-dx}px,${dy}px) scale(.5)`,opacity:0},
-          {transform:`translate(${dx}px,${-dy}px) scale(1.4)`,opacity:1},
-          {transform:`translate(${dx*1.5}px,${dy}px) scale(.5)`,opacity:0}
+          {transform:move(-250,dy,.3,-25),opacity:0},
+          {transform:move(0,dy*.2,1.4,8),opacity:1},
+          {transform:move(260,-dy,.2,25),opacity:0}
         ];
         break;
-      case "pulse":
-      case "beat":
+
       case "roar":
+      case "dragon":
       case "flame":
         frames = [
-          {transform:"translate(0,0) scale(.2)",opacity:0},
-          {transform:`translate(${dx/2}px,${dy/2}px) scale(1.5)`,opacity:1},
-          {transform:"translate(0,0) scale(.2)",opacity:0}
+          {transform:move(-100,80,.2,-35),opacity:0},
+          {transform:move(0,-20,1.6,15),opacity:1},
+          {transform:move(120,-120,.2,45),opacity:0}
         ];
         break;
+
+      case "serve":
+        frames = [
+          {transform:move(-150,80,.2,-45),opacity:0},
+          {transform:move(0,0,1.4,0),opacity:1},
+          {transform:move(150,80,.2,45),opacity:0}
+        ];
+        break;
+
+      case "pour":
+        frames = [
+          {transform:move(0,-100,.2,-70),opacity:0},
+          {transform:move(25,0,1.4,65),opacity:1},
+          {transform:move(70,110,.2,100),opacity:0}
+        ];
+        break;
+
+      case "toast":
+        frames = [
+          {transform:move(-100,80,.2,-35),opacity:0},
+          {transform:move(0,-20,1.5,0),opacity:1},
+          {transform:move(100,80,.2,35),opacity:0}
+        ];
+        break;
+
+      case "sunset":
+        frames = [
+          {transform:move(0,120,.2),opacity:0},
+          {transform:move(0,0,1.5),opacity:1},
+          {transform:move(0,-140,.3),opacity:0}
+        ];
+        break;
+
+      case "wave":
+        frames = [
+          {transform:move(-150,40,.2,-25),opacity:0},
+          {transform:move(0,-20,1.4,20),opacity:1},
+          {transform:move(150,40,.2,-25),opacity:0}
+        ];
+        break;
+
+      case "kiss":
+        frames = [
+          {transform:move(-120,0,.2,-30),opacity:0},
+          {transform:move(0,0,1.5,15),opacity:1},
+          {transform:move(120,-90,.2,45),opacity:0}
+        ];
+        break;
+
+      case "grill":
+        frames = [
+          {transform:move(0,100,.2,-25),opacity:0},
+          {transform:move(0,-10,1.4,25),opacity:1},
+          {transform:move(0,-140,.2,-25),opacity:0}
+        ];
+        break;
+
+      case "flash":
+        frames = [
+          {transform:move(0,0,.1),opacity:0},
+          {transform:move(0,0,1.9),opacity:1},
+          {transform:move(0,0,.1),opacity:0}
+        ];
+        break;
+
+      case "bounce":
+        frames = [
+          {transform:move(0,100,.2),opacity:0},
+          {transform:move(0,-40,1.4),opacity:1},
+          {transform:move(0,25,1.1),opacity:1},
+          {transform:move(0,-130,.2),opacity:0}
+        ];
+        break;
+
       default:
         frames = [
-          {transform:"translate(0,65px) rotate(-40deg) scale(.3)",opacity:0},
-          {transform:`translate(${dx}px,${dy}px) rotate(25deg) scale(1.3)`,opacity:1},
-          {transform:`translate(${dx*1.3}px,${dy-100}px) rotate(90deg) scale(.4)`,opacity:0}
+          {transform:move(0,70,.2,-40),opacity:0},
+          {transform:move(dx,dy,1.3,25),opacity:1},
+          {transform:move(dx*1.3,dy-100,.3,90),opacity:0}
         ];
     }
+
 
     if (particle.animate) {
       particle.animate(frames,{
