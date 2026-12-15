@@ -556,25 +556,33 @@ document.querySelectorAll("[data-action]").forEach(button=>{
    });
 
    document.getElementById("fund-form").addEventListener("submit",event=>{
-    event.preventDefault();
-    const amount=Number(amountInput.value);
-    if(!Number.isSafeInteger(amount)||amount<100||amount>5000000){
- alert("Enter any whole-naira deposit amount from ₦100 up to ₦5,000,000.");
- return;
-}
+  event.preventDefault();
+
+  const amount=Number(amountInput.value);
+
+  if(!Number.isSafeInteger(amount)||amount<100||amount>5000000){
+    alert("Enter any whole-naira deposit amount from ₦100 up to ₦5,000,000.");
+    return;
+  }
+
+  submit.disabled=true;
+  submit.textContent="Connecting securely…";
+  preview.textContent="Preparing secure payment…";
+  costPreview.textContent="Connecting to JC CONNECT and Paystack.";
+
+  window.parent.postMessage({
+    type:"JC_WALLET_START_PAYMENT",
+    amount:amount
+  },"https://jc-connect.pages.dev");
+
+  setTimeout(()=>{
+    const currentSubmit=document.getElementById("fund-submit");
+    if(currentSubmit){
+      currentSubmit.disabled=false;
+      currentSubmit.textContent="Try again";
     }
-    submit.disabled=true;
-    submit.textContent="Connecting securely…";
-    preview.textContent="Preparing secure payment…";
-    costPreview.textContent="Connecting to JC CONNECT and Paystack.";
-    window.parent.postMessage({type:"JC_WALLET_START_PAYMENT",amount:amount},"https://jc-connect.pages.dev");
-    setTimeout(()=>{
-     if(document.getElementById("fund-submit")){
-      document.getElementById("fund-submit").disabled=false;
-      document.getElementById("fund-submit").textContent="Try again";
-     }
-    },12000);
-   });
+  },12000);
+});
    return;
   }
 
