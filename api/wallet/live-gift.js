@@ -1,3 +1,4 @@
+
 'use strict';
 
 const admin = require('firebase-admin');
@@ -96,31 +97,63 @@ function getFirebaseAdmin() {
 
 module.exports = async function handler(req, res) {
   applyCors(req, res);
+
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') return reply(res, 405, { success: false, error: 'Method not allowed.' });
-  if ((req.headers.origin || '') !== APP_ORIGIN) return reply(res, 403, { success: false, error: 'Origin not allowed.' });
+
+  if (req.method !== 'POST') {
+    return reply(res, 405, {
+      success: false,
+      error: 'Method not allowed.'
+    });
+  }
+
+  if ((req.headers.origin || '') !== APP_ORIGIN) {
+    return reply(res, 403, {
+      success: false,
+      error: 'Origin not allowed.'
+    });
+  }
 
   try {
     const authorization = req.headers.authorization || '';
     const match = authorization.match(/^Bearer\s+(.+)$/i);
-    if (!match) return reply(res, 401, { success: false, error: 'Please sign in to JC CONNECT.' });
+
+    if (!match) {
+      return reply(res, 401, {
+        success: false,
+        error: 'Please sign in to JC CONNECT.'
+      });
+    }
 
     const firebase = getFirebaseAdmin();
     const decoded = await firebase.auth().verifyIdToken(match[1]);
     const uid = decoded.uid;
+
     const sessionId = String(req.body?.sessionId || '').trim();
     const giftName = String(req.body?.giftName || '');
     const requestId = String(req.body?.requestId || '');
 
     if (!/^jc-live-[a-zA-Z0-9_-]{1,80}$/.test(sessionId)) {
-      return reply(res, 400, { success: false, error: 'Invalid LIVE session.' });
+      return reply(res, 400, {
+        success: false,
+        error: 'Invalid LIVE session.'
+      });
     }
+
     if (!/^[a-f0-9]{32}$/i.test(requestId)) {
-      return reply(res, 400, { success: false, error: 'Invalid gift request. Please try again.' });
+      return reply(res, 400, {
+        success: false,
+        error: 'Invalid gift request. Please try again.'
+      });
     }
+
     const gift = GIFTS[giftName];
+
     if (!gift) {
-      return reply(res, 400, { success: false, error: 'This gift is not in the approved JC CONNECT catalogue.' });
+      return reply(res, 400, {
+        success: false,
+        error: 'This gift is not in the approved JC CONNECT catalogue.'
+      });
     }
 
     const db = firebase.firestore();
@@ -129,25 +162,49 @@ module.exports = async function handler(req, res) {
     const eventId = 'JCL_' + requestId;
     const eventRef = sessionRef.collection('gifts').doc(eventId);
     const sentRef = senderWalletRef.collection('sentGifts').doc(eventId);
-    const result = await db.runTransaction(async tx => {
-      const [sessionSnap, senderSnap, eventSnap, sentSnap] = await Promise.all([
-        tx.get(sessionRef), tx.get(senderWalletRef), tx.get(eventRef), tx.get(sentRef)
-      ]);
 
-      if (!sessionSnap.exists) throw new Error('This livestream no longer exists.');
+    const result = await db.runTransaction(async tx => {
+      const [sessionSnap, senderSnap, eventSnap, sentSnap] =
+        await Promise.all([
+          tx.get(sessionRef),
+          tx.get(senderWalletRef),
+          tx.get(eventRef),
+          tx.get(sentRef)
+        ]);
+
+      if (!sessionSnap.exists) {
+        throw new Error('This livestream no longer exists.');
+      }
+
       const session = sessionSnap.data() || {};
+
       if (session.status !== 'live' || session.roomName !== sessionId) {
         throw new Error('Gifts can only be sent during an active LIVE.');
       }
+
       const hostId = String(session.hostId || '');
-      if (!hostId) throw new Error('The LIVE host could not be verified.');
-      if (hostId === uid) throw new Error('You cannot send gifts to your own livestream.');
+
+      if (!hostId) {
+        throw new Error('The LIVE host could not be verified.');
+      }
+
+      if (hostId === uid) {
+        throw new Error('You cannot send gifts to your own livestream.');
+      }
 
       if (eventSnap.exists || sentSnap.exists) {
-        const old = eventSnap.exists ? eventSnap.data() : sentSnap.data();
-        if (old.senderUid !== uid || old.sessionId !== sessionId || old.giftName !== giftName) {
+        const old = eventSnap.exists
+          ? eventSnap.data()
+          : sentSnap.data();
+
+        if (
+          old.senderUid !== uid ||
+          old.sessionId !== sessionId ||
+          old.giftName !== giftName
+        ) {
           throw new Error('This gift request ID has already been used.');
         }
+
         return {
           alreadySent: true,
           giftId: eventId,
@@ -158,77 +215,175 @@ module.exports = async function handler(req, res) {
         };
       }
 
-      if (!senderSnap.exists) throw new Error('Your JC Wallet is not initialized. Open JC WALLET first.');
+      if (!senderSnap.exists) {
+        throw new Error('Your JC Wallet is not initialized. Open JC WALLET first.');
+      }
+
       const hostWalletRef = db.collection('wallets').doc(hostId);
       const ownerWalletRef = db.collection('wallets').doc(OWNER_UID);
+
       const hostWalletSnap = await tx.get(hostWalletRef);
-      if (!hostWalletSnap.exists) throw new Error('The creator has not initialized JC WALLET. No coins were deducted.');
+
+      if (!hostWalletSnap.exists) {
+        throw new Error('The creator has not initialized JC WALLET. No coins were deducted.');
+      }
 
       let ownerWalletSnap = null;
-      if (uid !== OWNER_UID && hostId !== OWNER_UID) ownerWalletSnap = await tx.get(ownerWalletRef);
-      if (uid !== OWNER_UID && hostId !== OWNER_UID && !ownerWalletSnap.exists) {
+
+      if (uid !== OWNER_UID && hostId !== OWNER_UID) {
+        ownerWalletSnap = await tx.get(ownerWalletRef);
+      }
+
+      if (
+        uid !== OWNER_UID &&
+        hostId !== OWNER_UID &&
+        !ownerWalletSnap.exists
+      ) {
         throw new Error('JC CONNECT platform wallet is not initialized. No coins were deducted.');
       }
 
       const senderWallet = senderSnap.data() || {};
       const hostWallet = hostWalletSnap.data() || {};
-      const ownerWallet = uid === OWNER_UID ? senderWallet : hostId === OWNER_UID ? hostWallet : (ownerWalletSnap.data() || {});
+
+      const ownerWallet = uid === OWNER_UID
+        ? senderWallet
+        : hostId === OWNER_UID
+          ? hostWallet
+          : (ownerWalletSnap.data() || {});
+
       const coins = gift[1];
       const balance = Number(senderWallet.coinBalance || 0);
-      if (!Number.isSafeInteger(balance) || balance < coins) throw new Error('Insufficient JC Coins. No coins were deducted.');
+
+      if (!Number.isFinite(balance) || balance < 0 || balance < coins) {
+        throw new Error('Insufficient JC Coins. No coins were deducted.');
+      }
+
+      const newBalance = Math.round((balance - coins) * 100) / 100;
 
       const grossNaira = coins * COIN_NAIRA;
-      const creatorShareNaira = Math.round(grossNaira * CREATOR_SHARE * 100) / 100;
-      const platformShareNaira = Math.round((grossNaira - creatorShareNaira) * 100) / 100;
-      const hostName = String(session.hostName || session.displayName || 'JC Creator');
-      const senderName = String(decoded.name || decoded.displayName || decoded.email?.split('@')[0] || 'JC Member');
+      const creatorShareNaira =
+        Math.round(grossNaira * CREATOR_SHARE * 100) / 100;
+      const platformShareNaira =
+        Math.round((grossNaira - creatorShareNaira) * 100) / 100;
+
+      const hostName = String(
+        session.hostName || session.displayName || 'JC Creator'
+      );
+
+      const senderName = String(
+        decoded.name ||
+        decoded.displayName ||
+        decoded.email?.split('@')[0] ||
+        'JC Member'
+      );
+
       const event = {
-        giftId: eventId, sessionId, giftName, emoji: gift[0], coins,
-        grossNaira, creatorShareNaira, platformShareNaira,
-        senderUid: uid, senderName, recipientUid: hostId, recipientName: hostName,
-        status: 'confirmed', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        giftId: eventId,
+        sessionId,
+        giftName,
+        emoji: gift[0],
+        coins,
+        grossNaira,
+        creatorShareNaira,
+        platformShareNaira,
+        senderUid: uid,
+        senderName,
+        recipientUid: hostId,
+        recipientName: hostName,
+        status: 'confirmed',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       const senderUpdate = {
-        coinBalance: balance - coins,
+        coinBalance: newBalance,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
+
       if (uid === OWNER_UID) {
-        senderUpdate.platformEarningsNaira = Math.round((Number(ownerWallet.platformEarningsNaira || 0) + platformShareNaira) * 100) / 100;
+        senderUpdate.platformEarningsNaira =
+          Math.round(
+            (Number(ownerWallet.platformEarningsNaira || 0) +
+              platformShareNaira) * 100
+          ) / 100;
       }
+
       tx.update(senderWalletRef, senderUpdate);
 
       const hostUpdate = {
-        creatorEarningsNaira: Math.round((Number(hostWallet.creatorEarningsNaira || 0) + creatorShareNaira) * 100) / 100,
+        creatorEarningsNaira:
+          Math.round(
+            (Number(hostWallet.creatorEarningsNaira || 0) +
+              creatorShareNaira) * 100
+          ) / 100,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
+
       if (hostId === OWNER_UID) {
-        hostUpdate.platformEarningsNaira = Math.round((Number(ownerWallet.platformEarningsNaira || 0) + platformShareNaira) * 100) / 100;
+        hostUpdate.platformEarningsNaira =
+          Math.round(
+            (Number(ownerWallet.platformEarningsNaira || 0) +
+              platformShareNaira) * 100
+          ) / 100;
       }
+
       tx.update(hostWalletRef, hostUpdate);
 
       if (uid !== OWNER_UID && hostId !== OWNER_UID) {
         tx.update(ownerWalletRef, {
-          platformEarningsNaira: Math.round((Number(ownerWallet.platformEarningsNaira || 0) + platformShareNaira) * 100) / 100,
+          platformEarningsNaira:
+            Math.round(
+              (Number(ownerWallet.platformEarningsNaira || 0) +
+                platformShareNaira) * 100
+            ) / 100,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       }
 
       tx.create(eventRef, event);
       tx.create(sentRef, event);
-      tx.create(hostWalletRef.collection('receivedGifts').doc(eventId), event);
-      return { alreadySent: false, giftId: eventId, coinBalance: balance - coins, creatorShareNaira, platformShareNaira, hostName };
+
+      tx.create(
+        hostWalletRef.collection('receivedGifts').doc(eventId),
+        event
+      );
+
+      return {
+        alreadySent: false,
+        giftId: eventId,
+        coinBalance: newBalance,
+        creatorShareNaira,
+        platformShareNaira,
+        hostName
+      };
     });
 
     return reply(res, 200, {
-      success: true, ...result, giftName, emoji: gift[0], coins, sessionId,
-      message: result.alreadySent ? 'Gift was already delivered.' : 'LIVE gift delivered successfully.'
+      success: true,
+      ...result,
+      giftName,
+      emoji: gift[0],
+      coins: gift[1],
+      sessionId,
+      message: result.alreadySent
+        ? 'Gift was already delivered.'
+        : 'LIVE gift delivered successfully.'
     });
+
   } catch (error) {
     console.error('JC LIVE gift error:', error.message || error);
-    const message = error.message || 'The gift transaction could not be confirmed.';
-    const status = /sign in/i.test(message) ? 401
-      : /insufficient|cannot send|only during|not initialized|no longer exists|not in the approved|host could not|already been used/i.test(message) ? 409 : 500;
-    return reply(res, status, { success: false, error: message });
+
+    const message =
+      error.message || 'The gift transaction could not be confirmed.';
+
+    const status = /sign in/i.test(message)
+      ? 401
+      : /insufficient|cannot send|only during|not initialized|no longer exists|not in the approved|host could not|already been used/i.test(message)
+        ? 409
+        : 500;
+
+    return reply(res, status, {
+      success: false,
+      error: message
+    });
   }
 };
