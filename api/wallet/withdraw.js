@@ -276,8 +276,7 @@ module.exports = async function handler(req, res) {
         error:"Live withdrawals require the Paystack Live Secret Key."
       });
     }
-
-    const action = String(req.body?.action || "");
+    
     const bankCode = String(req.body?.bankCode || "");
     const accountNumber = String(req.body?.accountNumber || "").trim();
     const account = getServiceAccount();
