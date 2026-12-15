@@ -7130,6 +7130,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     ['Activity',['Manage post','Account deleted','Manage post visibility','Manage comment permission','Live Event']],
     ['Account',['Account Information','Password','Passkey','Delete or Deactivate account']],
     ['Payments & Wallet',['JC WALLET']],
+    ['Notifications',['Notification Settings']],
     ['Security & Permission',['Security alert','Security check up','Manage device','Save login Info','Browsing Setting']],
     ['Share profile',[]],
     ['Visibility',['Private account','Blocked account']],
@@ -7143,6 +7144,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     'Activity':'Manage your posts, audience and content activity.',
     'Account':'Your account details and account access.',
     'Payments & Wallet':'View your JC wallet, coins and creator earnings.',
+    'Notifications':'Choose which JC CONNECT activities can notify you.',
     'Security & Permission':'Review sign-in security and device permissions.',
     'Share profile':'Share your JC CONNECT profile with other people.',
     'Visibility':'Choose who can see and interact with your account.',
@@ -7160,6 +7162,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     'Activity':['▤','Your content and creator activity'],
     'Account':['◉','Profile details and sign-in options'],
     'Payments & Wallet':['₦','Wallet, payments and account balance'],
+    'Notifications':['♢','Manage activity and phone alerts'],
     'Security & Permission':['⌑','Protect your account and manage access'],
     'Share profile':['↗','Let people find and connect with you'],
     'Visibility':['◉','Choose what other members can see'],
@@ -7182,6 +7185,7 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     'Passkey':'Check whether your device supports passkey sign-in.',
     'Delete or Deactivate account':'Manage account deactivation and deletion information.',
     'JC WALLET':'Access your JC wallet and payment features.',
+    'Notification Settings':'Manage activity notifications and phone alerts.',
     'Security alert':'Learn how to recognise and respond to account security concerns.',
     'Security check up':'Review important account security information.',
     'Manage device':'Review the device currently signed in.',
@@ -7264,6 +7268,36 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     const selectItems=['Playback','Display','Wallpaper','Language','Country','Contact and location'];
     let body='';
     if(item==='Appearance'){
+    if(item==='Notification Settings'){
+  const notifyKeys=[
+    ['likes','Likes on my posts'],
+    ['comments','Comments on my posts'],
+    ['follows','New followers'],
+    ['messages','New messages'],
+    ['updates','JC CONNECT updates']
+  ];
+
+  body='<div class="jc-setting-card">'+
+    '<h3>Activity notifications</h3>'+
+    '<p>Choose which activities can notify you.</p>'+
+    notifyKeys.map(([key,label])=>{
+      const storageKey='jcNotify'+key.charAt(0).toUpperCase()+key.slice(1);
+      const checked=localStorage.getItem(storageKey)!=='false';
+      return '<label class="jc-setting-control">'+
+        '<input type="checkbox" data-jc-notify="'+key+'" '+
+        (checked?'checked':'')+'> '+label+
+        '</label>';
+    }).join('')+
+    '<button type="button" class="jc-setting-primary" id="jcSaveNotificationPreferences">Save notification preferences</button>'+
+    '<p id="jcNotificationSettingsStatus" class="jc-setting-status" aria-live="polite"></p>'+
+    '</div>'+
+    '<div class="jc-setting-card">'+
+    '<h3>Phone &amp; browser alerts</h3>'+
+    '<p>Enable alerts on this device so JC CONNECT can notify you when you are away.</p>'+
+    '<button type="button" class="jc-setting-primary" id="jcEnablePushButton">Enable device notifications</button>'+
+    '<p id="jcPushStatus" class="jc-setting-status" role="status">Not enabled on this device.</p>'+
+    '</div>';
+
       const theme=localStorage.getItem('jcTheme')||'light';
       const accent=localStorage.getItem('jcAccent')||'blue';
       body='<div class="jc-setting-card"><h3>App theme</h3><p>Choose how JC CONNECT looks on this device.</p>'+[['light','☀️ Light Mode'],['dark','🌙 Dark Mode'],['system','📱 System Default']].map(([v,l])=>'<label class="jc-setting-control"><input type="radio" name="jcThemeChoice" value="'+v+'" '+(theme===v?'checked':'')+'> '+l+'</label>').join('')+'<h3 style="margin-top:20px">Accent colour</h3><p>Choose the colour used for buttons, active tabs and highlights.</p><div class="jc-accent-choices">'+[['blue','#326cf4','Ocean Blue'],['purple','#8b5cf6','Royal Purple'],['teal','#0f9d91','Teal'],['rose','#e54878','Rose'],['emerald','#159b62','Emerald'],['orange','#e87924','Sunset Orange']].map(([k,c,l])=>'<label class="jc-accent-choice"><input type="radio" name="jcAccentChoice" value="'+k+'" '+(accent===k?'checked':'')+'><span class="jc-accent-swatch" style="--swatch:'+c+'"></span><b>'+l+'</b></label>').join('')+'</div><button type="button" class="jc-setting-primary" id="jcSaveAppearance">Save appearance</button><p id="jcAppearanceStatus" class="jc-setting-status" aria-live="polite"></p></div>';
