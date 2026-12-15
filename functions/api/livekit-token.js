@@ -56,12 +56,14 @@ function encodeJson(value) {
   return b64url(new TextEncoder().encode(JSON.stringify(value)));
 }
 
-async function signLiveKitJwt(apiKey, apiSecret, uid, roomName, canPublish) {
+async function signLiveKitJwt(apiKey, apiSecret, uid, roomName, canPublish, role, displayName) {
   const now = Math.floor(Date.now() / 1000);
   const header = encodeJson({ alg: "HS256", typ: "JWT" });
   const payload = encodeJson({
     iss: apiKey,
     sub: uid,
+    name: displayName || "JC Member",
+    metadata: JSON.stringify({ role }),
     nbf: now - 5,
     iat: now,
     exp: now + 3600,
