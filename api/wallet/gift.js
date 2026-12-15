@@ -164,24 +164,32 @@ async function findCreator(base, headers, handle) {
     headers,
     body: JSON.stringify({
       structuredQuery: {
-        from: [{ collectionId: "User" }],
-        where: {
-          fieldFilter: {
-            field: { fieldPath: "handle" },
-            op: "EQUAL",
-            value: str(handle)
-          }
-        },
-        limit: 2
+        from: [{ collectionId: "User" }]
       }
     })
   });
+
   const rows = await r.json().catch(() => []);
-  if (!r.ok) throw new Error("Creator lookup failed.");
-  const docs = (Array.isArray(rows) ? rows : []).filter(x => x.document).map(x => x.document);
-  if (!docs.length) throw new Error("No JC CONNECT account was found for " + handle + ".");
-  if (docs.length > 1) throw new Error("That username is not unique. Please contact support.");
+  if (!r.ok) throw new Error("Member lookup failed.");
+
+  const normalize = v => String(v || "").trim().replace(/^@/, "").toLowerCase();
+
+  const wanted = normalize(handle);
+  const docs = (Array.isArray(rows) ? rows : [])
+    .filter(x => x.document)
+    .map(x => x.document)
+    .filter(d => normalize(value(d.fields?.handle)) === wanted);
+
+  if (!docs.length) {
+    throw new Error("No JC CONNECT account was found for " + handle + ".");
+  }
+
+  if (docs.length > 1) {
+    throw new Error("That username is not unique. Please contact support.");
+  }
+
   const d = docs[0];
+
   return {
     uid: d.name.split("/").pop(),
     name: value(d.fields?.displayName) || "JC Creator",
