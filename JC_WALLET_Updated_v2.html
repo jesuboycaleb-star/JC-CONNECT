@@ -563,14 +563,25 @@ document.querySelectorAll("[data-action]").forEach(button=>{
     <p class="muted">${walletIsOwner?"Withdraw only your available 30% platform commission. Creator earnings and member coins are not withdrawable here.":"Withdraw only your confirmed 70% creator gift earnings. Member coin balances are not withdrawable."}</p>
     <div class="rowcard"><strong>Available ${walletIsOwner?"owner platform earnings":"creator earnings"}</strong><p id="withdraw-available">${money(available)}</p><p>Minimum withdrawal: ${money(minimum)}</p></div>
     <form id="withdraw-form">
-     <label class="form-field">Search bank
- <input type="search" id="withdraw-bank-search" placeholder="Type bank name to search..." autocomplete="off">
-</label>
-<label class="form-field">Bank
- <select name="bankCode" id="withdraw-bank" required>
-  <option value="">Loading Nigerian banks…</option>
- </select>
-</label>
+     <div class="form-field bank-picker-field">
+ Bank
+ <button type="button" id="bank-picker-trigger" class="bank-picker-trigger">
+  <span id="bank-picker-selected">Select your bank</span>
+  <span>⌄</span>
+ </button>
+
+ <div id="bank-picker-panel" class="bank-picker-panel" hidden>
+  <input
+   type="search"
+   id="withdraw-bank-search"
+   placeholder="Search Nigerian banks..."
+   autocomplete="off"
+  >
+  <div id="bank-picker-options"></div>
+ </div>
+
+ <select name="bankCode" id="withdraw-bank" style="display:none"></select>
+</div>
      ${field("Account number","accountNumber","text","10-digit account number")}
      <button class="secondary" type="button" id="verify-withdraw-bank">Verify bank account</button>
      <div id="withdraw-bank-status" class="notice">Your account name will be checked securely with Paystack before a transfer can be requested.</div>
