@@ -258,20 +258,85 @@ let verifiedWithdrawalBank=null;
 let activeWithdrawalReference="";
 let activeGiftCategory="All";
 
-const gifts=[
-["Rose","🌹",5,"Popular"],["Heart","❤️",10,"Popular"],["Coffee","☕",15,"Popular"],["Chocolate","🍫",20,"Popular"],["Love Letter","💌",25,"Popular"],["Teddy Bear","🧸",30,"Popular"],["Bouquet","💐",40,"Popular"],["Crown","👑",50,"Popular"],["Diamond","💎",100,"Popular"],
-["Star","⭐",5,"Celebration"],["Confetti","🎉",10,"Celebration"],["Balloon","🎈",15,"Celebration"],["Cake","🎂",25,"Celebration"],["Fireworks","🎆",40,"Celebration"],["Trophy","🏆",60,"Celebration"],["Medal","🏅",75,"Celebration"],["Champagne Pop","🍾",100,"Celebration"],
-["Music Note","🎵",5,"Music"],["Headphones","🎧",15,"Music"],["Microphone","🎤",25,"Music"],["Guitar","🎸",40,"Music"],["Drum","🥁",50,"Music"],["DJ Set","🎛️",75,"Music"],["Disco Ball","🪩",100,"Music"],
-["Coffee Cup","🥤",5,"Everyday"],["Pizza","🍕",10,"Everyday"],["Burger","🍔",15,"Everyday"],["Ice Cream","🍦",20,"Everyday"],["Pizza Box","🍱",25,"Everyday"],["Sneakers","👟",35,"Everyday"],["Camera","📸",45,"Everyday"],["Rocket","🚀",60,"Everyday"],
-["Sports Car","🏎️",100,"Premium"],["Yacht","🛥️",150,"Premium"],["Private Jet","✈️",200,"Premium"],["Castle","🏰",250,"Premium"],["Planet","🪐",300,"Premium"],["Lion","🦁",400,"Premium"],["Phoenix","🔥",500,"Premium"],["Universe","🌌",750,"Premium"],["Galaxy","🌠",1000,"Premium"],["Legend","🐉",1500,"Premium"],
-["Naija Love Birds","🕊️",35,"Romantic"],["Ankara Love Set","👗",45,"Romantic"],["Aso Ebi Couple","🧵",55,"Romantic"],["Royal Gele","👑",60,"Romantic"],
-["Agbada Gentleman","🤵",65,"Romantic"],["Coral Bead Love","📿",70,"Romantic"],["Promise Ring","💍",80,"Romantic"],["Forever Ring","💎",120,"Romantic"],
-["Love Letter from Naija","💌",25,"Romantic"],["My Owambe Date","🎊",50,"Romantic"],["Wedding Bells","🔔",100,"Romantic"],["Bridal Bouquet","💐",75,"Romantic"],
-["Suya Date Night","🍢",30,"Romantic"],["Jollof for Two","🍛",35,"Romantic"],["Puff-Puff Sweetheart","🍩",20,"Romantic"],["Zobo Sweetheart","🧃",20,"Romantic"],
-["Palm Wine Toast","🥂",40,"Romantic"],["Malt for My Love","🥤",25,"Romantic"],["Highlife Serenade","🎷",55,"Romantic"],["Talking Drum Romance","🪘",60,"Romantic"],
-["Lagos Sunset Date","🌇",85,"Romantic"],["Beachside Romance","🏖️",90,"Romantic"],["Matching Outfits","👕",70,"Romantic"],["My Person","🫶",45,"Romantic"],
-["Omo Mi Treasure","❤️",50,"Romantic"],["Sweet Wahala","😘",40,"Romantic"],["Naija Royal Couple","👑",150,"Romantic"],["Our Love Story","💞",200,"Romantic"]
+
+const gifts = [
+["Rose","🌹",5,"Popular"],
+["Heart","❤️",10,"Popular"],
+["Coffee","☕",15,"Popular"],
+["Chocolate","🍫",20,"Popular"],
+["Love Letter","💌",25,"Popular"],
+["Teddy Bear","🧸",30,"Popular"],
+["Bouquet","💐",40,"Popular"],
+["Crown","👑",50,"Popular"],
+["Diamond","💎",100,"Popular"],
+
+["Star","⭐",105,"Celebration"],
+["Confetti","🎉",110,"Celebration"],
+["Balloon","🎈",150,"Celebration"],
+["Cake","🎂",160,"Celebration"],
+["Fireworks","🎆",115,"Celebration"],
+["Trophy","🏆",120,"Celebration"],
+["Medal","🏅",180,"Celebration"],
+["Champagne Pop","🍾",125,"Celebration"],
+
+["Music Note","🎵",165,"Music"],
+["Headphones","🎧",155,"Music"],
+["Microphone","🎤",185,"Music"],
+["Guitar","🎸",230,"Music"],
+["Drum","🥁",335,"Music"],
+["DJ Set","🎛️",340,"Music"],
+["Disco Ball","🪩",450,"Music"],
+
+["Coffee Cup","🥤",190,"Everyday"],
+["Pizza","🍕",140,"Everyday"],
+["Burger","🍔",170,"Everyday"],
+["Ice Cream","🍦",220,"Everyday"],
+["Pizza Box","🍱",215,"Everyday"],
+["Sneaker","👟",355,"Everyday"],
+["Camera","📸",1275,"Everyday"],
+["Pocket","👝",1260,"Everyday"],
+
+["Sport Car","🏎️",1500,"Premium"],
+["Yacht","🛥️",1555,"Premium"],
+["Private","✈️",1605,"Premium"],
+["Castle","🏰",1580,"Premium"],
+["Planet","🪐",1620,"Premium"],
+["Lion","🦁",1700,"Premium"],
+["Phoenix","🔥",1900,"Premium"],
+["Universe","🌌",5000,"Premium"],
+["Galaxy","🌠",3000,"Premium"],
+["Legend","🐉",4000,"Premium"],
+
+["Naija Love Bird","🕊️",1715,"Romantic"],
+["Ankara Love Set","👗",1350,"Romantic"],
+["Aso Ebi Couple","🧵",1345,"Romantic"],
+["Royal Gele","👑",1375,"Romantic"],
+["Agbada Gentleman","🤵",1415,"Romantic"],
+["Coral Bead Love","📿",1525,"Romantic"],
+["Promise Ring","💍",1875,"Romantic"],
+["Forever Ring","💎",1890,"Romantic"],
+["Love Letter from Naija","💌",360,"Romantic"],
+["My Owambe Date","🎊",535,"Romantic"],
+["Wedding Bell","🔔",420,"Romantic"],
+["Bridal Bouquet","💐",755,"Romantic"],
+["Suya Date Night","🍢",305,"Romantic"],
+["Jollof for Two","🍛",365,"Romantic"],
+["Puff Puff Sweetheart","🍩",130,"Romantic"],
+["Zobo Sweetheart","🧃",175,"Romantic"],
+["Palm Wine Toast","🥂",405,"Romantic"],
+["Malt for My Love","🥤",255,"Romantic"],
+["Highlife Serenade","🎷",555,"Romantic"],
+["Talking Drum Romance","🪘",1610,"Romantic"],
+["Lagos Sunset Date","🌇",1850,"Romantic"],
+["Beachside Romance","🏖️",2900,"Romantic"],
+["Matching Outfit","👕",1705,"Romantic"],
+["My Person","🫶",1445,"Romantic"],
+["Omo Mi Treasure","❤️",1505,"Romantic"],
+["Sweet Wahala","😘",2400,"Romantic"],
+["Naija Royal Couple","👑",1560,"Romantic"],
+["Our Love Story","💞",2000,"Romantic"]
 ];
+
 
 let creatorGiftRows=[];
 let creatorPeriod="daily";
