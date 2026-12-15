@@ -221,6 +221,22 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,5
 
 <script>
 "use strict";
+// JC CONNECT branded notifications
+window.alert = function(message) {
+  const text = String(message || 'Please try again.');
+  const kind = /failed|could not|cannot|error|unavailable|denied|not connected/i.test(text)
+    ? 'error'
+    : /success|completed|sent|saved|updated|connected/i.test(text)
+      ? 'success'
+      : 'info';
+
+  window.parent.postMessage({
+    type: 'JC_WALLET_NOTICE',
+    message: text,
+    kind: kind,
+    heading: 'JC WALLET'
+  }, 'https://jc-connect.pages.dev');
+};
 
 const countryPricing=[
  {country:"Nigeria",code:"NG",currency:"NGN",symbol:"₦",coin:15,decimals:0},
