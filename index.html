@@ -4036,110 +4036,116 @@ $('jcInboxSystemRow')?.addEventListener('click',()=>{
 const JC_BLOMP_API = 'https://jc-connect-pi.vercel.app/api/blomp';
 const jcBlompUrlCache = window.jcBlompUrlCache || (window.jcBlompUrlCache = new Map());
 
+
 async function jcUploadSupabaseMedia(file, folder, user, onProgress) {
-  if (!file || !user) throw new Error('Sign in and choose a media file first.');
+  if (!file || !user) {
+    throw new Error('Sign in and choose a media file first.');
+  }
+
   if (!['posts', 'stories', 'chats', 'profiles'].includes(folder)) {
     throw new Error('Unsupported media folder.');
   }
 
-  // Keep chat attachments and profile avatars on their existing route for now.
-  // Profile URLs are currently stored as display URLs in Firebase; moving them
-  // to expiring Blomp links without updating every avatar renderer would break them.
-  if (folder === 'chats' || folder === 'profiles') {
-    await (window.jcSupabaseReady || Promise.resolve());
-    if (!window.jcSupabase?.client) {
-      throw new Error('Chat media storage is not connected. Please try again.');
-    }
-    const safeName = String(file.name || 'upload').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const path = `${folder}/${user.uid}/${Date.now()}_${safeName}`;
-    const token = await user.getIdToken();
-    const bucket = encodeURIComponent(window.jcSupabase.bucket);
-    const objectPath = path.split('/').map(encodeURIComponent).join('/');
-    const xhr = new XMLHttpRequest();
-    const endpoint = `https://sqgdzbgtbryrjcwpnuai.supabase.co/storage/v1/object/${bucket}/${objectPath}`;
-    await new Promise((resolve, reject) => {
-      xhr.open('POST', endpoint, true);
-      xhr.setRequestHeader('apikey', 'sb_publishable_3Rr48UeihHIu1PD04sAQnw_C--1hON8');
-      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
-      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-      xhr.setRequestHeader('x-upsert', 'false');
-      xhr.upload.onprogress = event => {
-        if (event.lengthComputable && typeof onProgress === 'function') {
-          onProgress(Math.max(1, Math.min(99, Math.round(event.loaded / event.total * 100))));
-        }
-      };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          if (typeof onProgress === 'function') onProgress(100);
-          resolve();
-        } else {
-          let detail = `Chat media upload failed (${xhr.status}).`;
-          try { const body = JSON.parse(xhr.responseText); detail = body.message || body.error || detail; } catch (_) {}
-          reject(new Error(detail));
-        }
-      };
-      xhr.onerror = () => reject(new Error('Network error while uploading chat media.'));
-      xhr.onabort = () => reject(new Error('Media upload was cancelled.'));
-      xhr.send(file);
-    });
-    return path;
+  await (window.jcSupabaseReady || Promise.resolve());
+
+  if (!window.jcSupabase?.client) {
+    throw new Error('Supabase Storage is not connected. Please try again.');
   }
 
   const type = String(file.type || '').toLowerCase();
+
   const allowedTypes = [
-    'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-    'video/mp4', 'video/webm', 'video/quicktime'
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'video/mp4',
+    'video/webm',
+    'video/quicktime',
+    'audio/mpeg',
+    'audio/mp4',
+    'audio/aac',
+    'audio/ogg',
+    'audio/webm',
+    'audio/wav',
+    'audio/x-wav'
   ];
-  if (!allowedTypes.includes(type)) throw new Error('Unsupported photo or video format.');
 
-  const maxSize = type.startsWith('video/') ? 500 * 1024 * 1024 : 20 * 1024 * 1024;
+  if (!allowedTypes.includes(type)) {
+    throw new Error('Unsupported media format.');
+  }
+
+  const maxSize = type.startsWith('video/')
+    ? 500 * 1024 * 1024
+    : 50 * 1024 * 1024;
+
   if (!Number.isFinite(file.size) || file.size <= 0 || file.size > maxSize) {
-    throw new Error(type.startsWith('video/')
-      ? 'Video must be no larger than 500 MB.'
-      : 'Photo must be no larger than 20 MB.');
+    throw new Error('Media file is empty or exceeds the allowed size.');
   }
 
+  const safeName = String(file.name || 'upload')
+    .replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  const path = `${folder}/${user.uid}/${Date.now()}_${safeName}`;
   const token = await user.getIdToken(true);
-  const prepareResponse = await fetch(JC_BLOMP_API + '/upload-url', {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + token,
-      'X-JC-Folder': folder,
-      'X-Content-Type': type,
-      'X-File-Size': String(file.size)
-    }
-  });
-  const prepared = await prepareResponse.json().catch(() => ({}));
-  if (!prepareResponse.ok || !prepared.uploadUrl || !prepared.objectKey) {
-    throw new Error(prepared.error || `Blomp could not prepare the upload (${prepareResponse.status}).`);
-  }
+  const bucket = encodeURIComponent(window.jcSupabase.bucket);
+  const objectPath = path.split('/').map(encodeURIComponent).join('/');
 
-  // Send the file directly to Blomp; it does not pass through Vercel.
+  const endpoint =
+    `https://sqgdzbgtbryrjcwpnuai.supabase.co/storage/v1/object/${bucket}/${objectPath}`;
+
   const xhr = new XMLHttpRequest();
+
   await new Promise((resolve, reject) => {
-    xhr.open('PUT', prepared.uploadUrl, true);
-    const uploadHeaders = prepared.headers || {};
-    Object.entries(uploadHeaders).forEach(([name, value]) => xhr.setRequestHeader(name, value));
+    xhr.open('POST', endpoint, true);
+
+    xhr.setRequestHeader(
+      'apikey',
+      'sb_publishable_3Rr48UeihHIu1PD04sAQnw_C--1hON8'
+    );
+
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    xhr.setRequestHeader('Content-Type', type || 'application/octet-stream');
+    xhr.setRequestHeader('x-upsert', 'false');
+
     xhr.upload.onprogress = event => {
       if (event.lengthComputable && typeof onProgress === 'function') {
-        onProgress(Math.max(1, Math.min(99, Math.round(event.loaded / event.total * 100))));
+        onProgress(
+          Math.max(1, Math.min(99, Math.round(event.loaded / event.total * 100)))
+        );
       }
     };
+
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         if (typeof onProgress === 'function') onProgress(100);
         resolve();
       } else {
-        reject(new Error(`Blomp upload failed (${xhr.status}). Check the Blomp bucket CORS settings and S3 credentials.`));
+        let detail = `Supabase media upload failed (${xhr.status}).`;
+
+        try {
+          const body = JSON.parse(xhr.responseText);
+          detail = body.message || body.error || detail;
+        } catch (_) {}
+
+        reject(new Error(detail));
       }
     };
-    xhr.onerror = () => reject(new Error('Could not reach Blomp. Check bucket CORS settings and your internet connection.'));
-    xhr.onabort = () => reject(new Error('Blomp upload was cancelled.'));
+
+    xhr.onerror = () => {
+      reject(new Error('Network error while uploading media to Supabase.'));
+    };
+
+    xhr.onabort = () => {
+      reject(new Error('Media upload was cancelled.'));
+    };
+
     xhr.send(file);
   });
 
-  return 'blomp:' + prepared.objectKey;
+  return path;
 }
+
 
 async function jcGetSupabaseMediaUrl(path) {
   window.jcSupabaseMediaLastError = '';
