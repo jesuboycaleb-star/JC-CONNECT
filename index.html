@@ -8342,7 +8342,9 @@ $('musicPost')?.addEventListener('click',()=>{
 
       const label=document.createElement('span');
       label.className='jc-live-guest-name';
-      label.textContent=participant?.name||'JC Member';
+
+      const liveName=participant?.name;
+      label.textContent=liveName&&liveName!==identity?liveName:'JC Member';
 
       const mic=document.createElement('small');
       mic.className='jc-live-guest-mic-state';
@@ -8351,6 +8353,29 @@ $('musicPost')?.addEventListener('click',()=>{
       tile.append(label,mic);
       grid.appendChild(tile);
       lkGuestTileNodes.set(key,tile);
+
+      // Resolve the real member name from Firestore.
+      if(identity!=='guest'&&identity!==participant?.sid){
+        const fb=window.jcFirebase;
+        fb.getDoc(fb.doc(fb.db,'User',identity)).then(snap=>{
+          if(!snap.exists()||!tile.isConnected)return;
+
+          const data=snap.data()||{};
+          const realName=data.displayName||
+            data.profileName||
+            data.name||
+            data.fullName||
+            data.handle||
+            data.username||
+            (participant?.name!==identity?participant?.name:null)||
+            'JC Member';
+
+          const currentLabel=tile.querySelector('.jc-live-guest-name');
+          if(currentLabel)currentLabel.textContent=realName;
+        }).catch(error=>{
+          console.warn('JC Live member name lookup failed:',error);
+        });
+      }
     }
 
     const micLabel=tile.querySelector('.jc-live-guest-mic-state');
