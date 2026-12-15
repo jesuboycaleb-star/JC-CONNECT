@@ -15087,19 +15087,123 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
 #jcLiveGiftCatalogue .jc-gift-card{position:relative;min-height:112px;border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(150deg,#ffffff12,#ffffff05);padding:10px 4px;gap:6px;transition:transform .18s,border-color .18s,background .18s}
 #jcLiveGiftCatalogue .jc-gift-card:active{transform:scale(.95);border-color:#ffe2a0;background:#ffffff20}
 #jcLiveGiftCatalogue .jc-gift-emoji{font-size:34px;filter:drop-shadow(0 4px 8px #0008);line-height:1.2}
-#jcLiveGiftCatalogue .jc-gift-card strong{font-size:10px;line-height:1.25;min-height:25px;display:flex;align-items:center;justify-content:center}
-#jcLiveGiftCatalogue .jc-gift-card small{font-size:9px;color:#ffdda0;font-weight:850}
-#jcLiveGiftCatalogue .jc-gift-card .jc-gift-naira{font-size:8px;color:#aeb8d2;font-weight:650}
-#jcLiveGiftCatalogue .jc-gift-note{border:1px solid #ffffff18;background:#ffffff0b;color:#cbd2e6;border-radius:14px;margin-top:10px}
-.jc-live-gift-burst{position:absolute;z-index:35;left:50%;top:43%;transform:translate(-50%,-50%);width:min(76vw,310px);padding:15px 18px;border:1px solid #ffe7ae88;border-radius:25px;background:radial-gradient(circle at 50% 0%,#ffe2a744,transparent 55%),linear-gradient(145deg,#211b3beF,#0c1124ed);box-shadow:0 0 45px #eeb45c55,0 18px 50px #0009;text-align:center;pointer-events:none;animation:jcGiftBurstIn .55s cubic-bezier(.2,.8,.2,1) both}
-.jc-live-gift-burst .jc-live-gift-burst-emoji{display:block;font-size:clamp(58px,18vw,88px);line-height:1.2;filter:drop-shadow(0 8px 15px #0009);animation:jcGiftEmojiPulse 1s ease-in-out infinite alternate}
-.jc-live-gift-burst strong{display:block;margin-top:5px;color:#ffe3a7;font-size:17px;font-weight:1000;text-shadow:0 2px 10px #000}
-.jc-live-gift-burst small{display:block;margin-top:5px;color:#fff;font-size:12px;font-weight:800}
-.jc-live-gift-burst b{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:20px;background:linear-gradient(120deg,#ffe7b2,#d99a4b);color:#281b2d;font-size:11px}
-.jc-live-gift-burst.jc-gift-epic{width:min(88vw,370px);border-color:#fff0b9;box-shadow:0 0 0 999px #05051222,0 0 85px #ffc65f88,0 20px 60px #000b}
-.jc-live-gift-burst.jc-gift-epic .jc-live-gift-burst-emoji{font-size:clamp(78px,24vw,118px)}
-@keyframes jcGiftBurstIn{0%{opacity:0;transform:translate(-50%,-35%) scale(.45)}65%{opacity:1;transform:translate(-50%,-54%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes jcGiftEmojiPulse{from{transform:translateY(4px) scale(.96) rotate(-3deg)}to{transform:translateY(-5px) scale(1.05) rotate(3deg)}}
+
+/* JC LIVE — Fabulous animated gift experience */
+.jc-live-gift-burst{
+  position:absolute;
+  z-index:35;
+  left:50%;
+  top:43%;
+  transform:translate(-50%,-50%);
+  width:min(82vw,340px);
+  padding:17px 18px;
+  overflow:hidden;
+  border:1px solid #ffe7ae;
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 50% 0%,#ffe4a966,transparent 48%),
+    linear-gradient(145deg,#382052f5,#10152cf5 75%);
+  box-shadow:0 0 35px #f4bd6577,0 18px 55px #000b;
+  text-align:center;
+  pointer-events:none;
+  animation:jcGiftBurstIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.jc-gift-sparkles{
+  color:#ffe8a7;
+  font-size:19px;
+  letter-spacing:5px;
+  animation:jcGiftSparkle 1.2s ease-in-out infinite alternate;
+}
+.jc-live-gift-burst-emoji{
+  display:block;
+  margin:5px auto;
+  font-size:clamp(65px,20vw,100px);
+  line-height:1.2;
+  filter:drop-shadow(0 8px 18px #ffc45d99);
+  animation:jcGiftEmojiPulse .8s ease-in-out infinite alternate;
+}
+.jc-live-gift-burst strong{
+  display:block;
+  margin-top:7px;
+  color:#ffe6a9;
+  font-size:20px;
+  font-weight:1000;
+  text-shadow:0 2px 12px #ffb94c88;
+}
+.jc-live-gift-burst small{
+  display:block;
+  margin-top:6px;
+  color:#fff;
+  font-size:13px;
+  font-weight:850;
+}
+.jc-live-gift-burst b{
+  display:inline-block;
+  margin-top:10px;
+  padding:7px 15px;
+  border-radius:25px;
+  background:linear-gradient(120deg,#fff0b8,#e5a34b);
+  color:#28152e;
+  font-size:12px;
+  font-weight:1000;
+  box-shadow:0 3px 18px #eeb45c66;
+}
+.jc-gift-celebration{
+  margin-top:10px;
+  color:#ffcf83;
+  font-size:19px;
+  letter-spacing:5px;
+  animation:jcGiftSparkle 1s ease-in-out infinite alternate;
+}
+/* Gift levels */
+.jc-live-gift-burst.jc-gift-small{
+  border-color:#ffb9df;
+  box-shadow:0 0 30px #f36bb855,0 18px 50px #0009;
+}
+.jc-live-gift-burst.jc-gift-medium{
+  border-color:#9ceaff;
+  box-shadow:0 0 42px #45caff88,0 18px 55px #000a;
+}
+.jc-live-gift-burst.jc-gift-epic{
+  width:min(88vw,370px);
+  border-color:#ffe9a1;
+  box-shadow:0 0 0 999px #05051222,0 0 75px #ffc65faa,0 20px 60px #000b;
+}
+.jc-live-gift-burst.jc-gift-premium{
+  width:min(91vw,390px);
+  border:2px solid #f8aaff;
+  background:radial-gradient(circle at 50% 0%,#e7a1ff77,transparent 55%),linear-gradient(145deg,#4a1764,#10132c);
+  box-shadow:0 0 0 999px #08001835,0 0 95px #dc75ffbb,0 20px 65px #000c;
+}
+.jc-live-gift-burst.jc-gift-legendary{
+  width:min(94vw,420px);
+  border:2px solid #fff0a5;
+  background:radial-gradient(circle at 50% 0%,#fff0a988,transparent 55%),linear-gradient(145deg,#713d16,#21112f 65%,#10152c);
+  box-shadow:0 0 0 999px #08001855,0 0 120px #ffcb55dd,0 20px 70px #000d;
+}
+.jc-gift-premium .jc-live-gift-burst-emoji,
+.jc-gift-legendary .jc-live-gift-burst-emoji{
+  font-size:clamp(85px,26vw,125px);
+  animation:jcGiftLegendary 1s ease-in-out infinite alternate;
+}
+@keyframes jcGiftBurstIn{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+  65%{opacity:1;transform:translate(-50%,-54%) scale(1.08)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes jcGiftEmojiPulse{
+  from{transform:translateY(5px) scale(.94) rotate(-4deg)}
+  to{transform:translateY(-7px) scale(1.08) rotate(4deg)}
+}
+@keyframes jcGiftSparkle{
+  from{opacity:.55;transform:scale(.94)}
+  to{opacity:1;transform:scale(1.08)}
+}
+@keyframes jcGiftLegendary{
+  from{transform:translateY(5px) scale(.94);filter:drop-shadow(0 5px 12px #ffc45d77)}
+  to{transform:translateY(-9px) scale(1.12);filter:drop-shadow(0 8px 28px #ffdc8fff)}
+}
+
 @media(max-width:390px){#jcLiveGiftCatalogue .jc-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:520px){#jcLiveGiftCatalogue{align-items:center}#jcLiveGiftCatalogue .jc-gift-sheet{border-radius:27px}}
 </style>
