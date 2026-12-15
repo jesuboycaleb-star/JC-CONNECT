@@ -8935,9 +8935,97 @@ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
     }
   }
   
-  const jcWalletGifts = [{"category":"Everyday","name":"Rose","emoji":"🌹","coins":5,"animation":""},{"category":"Everyday","name":"Heart","emoji":"❤️","coins":10,"animation":""},{"category":"Everyday","name":"Coffee","emoji":"☕","coins":15,"animation":""},{"category":"Everyday","name":"Chocolate","emoji":"🍫","coins":20,"animation":""},{"category":"Everyday","name":"Love Letter","emoji":"💌","coins":25,"animation":""},{"category":"Everyday","name":"Teddy Bear","emoji":"🧸","coins":30,"animation":""},{"category":"Everyday","name":"Bouquet","emoji":"💐","coins":40,"animation":""},{"category":"Everyday","name":"Crown","emoji":"👑","coins":50,"animation":""},{"category":"Everyday","name":"Diamond","emoji":"💎","coins":100,"animation":""},{"category":"Celebration","name":"Star","emoji":"⭐","coins":5,"animation":""},{"category":"Celebration","name":"Confetti","emoji":"🎉","coins":10,"animation":""},{"category":"Celebration","name":"Balloon","emoji":"🎈","coins":15,"animation":""},{"category":"Celebration","name":"Cake","emoji":"🎂","coins":25,"animation":""},{"category":"Celebration","name":"Fireworks","emoji":"🎆","coins":40,"animation":""},{"category":"Celebration","name":"Trophy","emoji":"🏆","coins":60,"animation":""},{"category":"Celebration","name":"Medal","emoji":"🏅","coins":75,"animation":""},{"category":"Celebration","name":"Champagne Pop","emoji":"🍾","coins":100,"animation":""},{"category":"Music","name":"Music Note","emoji":"🎵","coins":5,"animation":""},{"category":"Music","name":"Headphones","emoji":"🎧","coins":15,"animation":""},{"category":"Music","name":"Microphone","emoji":"🎤","coins":25,"animation":""},{"category":"Music","name":"Guitar","emoji":"🎸","coins":40,"animation":""},{"category":"Music","name":"Drum","emoji":"🥁","coins":50,"animation":""},{"category":"Music","name":"DJ Set","emoji":"🎛️","coins":75,"animation":""},{"category":"Music","name":"Disco Ball","emoji":"🪩","coins":100,"animation":""},{"category":"Lifestyle","name":"Coffee Cup","emoji":"🥤","coins":5,"animation":""},{"category":"Lifestyle","name":"Pizza","emoji":"🍕","coins":10,"animation":""},{"category":"Lifestyle","name":"Burger","emoji":"🍔","coins":15,"animation":""},{"category":"Lifestyle","name":"Ice Cream","emoji":"🍦","coins":20,"animation":""},{"category":"Lifestyle","name":"Pizza Box","emoji":"🍱","coins":25,"animation":""},{"category":"Lifestyle","name":"Sneakers","emoji":"👟","coins":35,"animation":""},{"category":"Lifestyle","name":"Camera","emoji":"📸","coins":45,"animation":""},{"category":"Lifestyle","name":"Rocket","emoji":"🚀","coins":60,"animation":""},{"category":"Lifestyle","name":"Sports Car","emoji":"🏎️","coins":100,"animation":""},{"category":"Lifestyle","name":"Yacht","emoji":"🛥️","coins":150,"animation":""},{"category":"Lifestyle","name":"Private Jet","emoji":"✈️","coins":200,"animation":""},{"category":"Lifestyle","name":"Castle","emoji":"🏰","coins":250,"animation":""},{"category":"Lifestyle","name":"Planet","emoji":"🪐","coins":300,"animation":""},{"category":"Lifestyle","name":"Lion","emoji":"🦁","coins":400,"animation":""},{"category":"Lifestyle","name":"Phoenix","emoji":"🔥","coins":500,"animation":""},{"category":"Lifestyle","name":"Universe","emoji":"🌌","coins":750,"animation":""},{"category":"Lifestyle","name":"Galaxy","emoji":"🌠","coins":1000,"animation":""},{"category":"Lifestyle","name":"Legend","emoji":"🐉","coins":1500,"animation":""},{"category":"Naija Love","name":"Naija Love Birds","emoji":"🕊️","coins":35,"animation":""},{"category":"Naija Love","name":"Ankara Love Set","emoji":"👗","coins":45,"animation":""},{"category":"Naija Love","name":"Aso Ebi Couple","emoji":"🧵","coins":55,"animation":""},{"category":"Naija Love","name":"Royal Gele","emoji":"👑","coins":60,"animation":""},{"category":"Naija Love","name":"Agbada Gentleman","emoji":"🤵","coins":65,"animation":""},{"category":"Naija Love","name":"Coral Bead Love","emoji":"📿","coins":70,"animation":""},{"category":"Naija Love","name":"Promise Ring","emoji":"💍","coins":80,"animation":""},{"category":"Naija Love","name":"Forever Ring","emoji":"💎","coins":120,"animation":""},{"category":"Naija Love","name":"Love Letter from Naija","emoji":"💌","coins":25,"animation":""},{"category":"Naija Love","name":"My Owambe Date","emoji":"🎊","coins":50,"animation":""},{"category":"Naija Love","name":"Wedding Bells","emoji":"🔔","coins":100,"animation":""},{"category":"Naija Love","name":"Bridal Bouquet","emoji":"💐","coins":75,"animation":""},{"category":"Naija Love","name":"Suya Date Night","emoji":"🍢","coins":30,"animation":""},{"category":"Naija Love","name":"Jollof for Two","emoji":"🍛","coins":35,"animation":""},{"category":"Naija Love","name":"Puff-Puff Sweetheart","emoji":"🍩","coins":20,"animation":""},{"category":"Naija Love","name":"Zobo Sweetheart","emoji":"🧃","coins":20,"animation":""},{"category":"Naija Love","name":"Palm Wine Toast","emoji":"🥂","coins":40,"animation":""},{"category":"Naija Love","name":"Malt for My Love","emoji":"🥤","coins":25,"animation":""},{"category":"Naija Love","name":"Highlife Serenade","emoji":"🎷","coins":55,"animation":""},{"category":"Naija Love","name":"Talking Drum Romance","emoji":"🪘","coins":60,"animation":""},{"category":"Naija Love","name":"Lagos Sunset Date","emoji":"🌇","coins":85,"animation":""},{"category":"Naija Love","name":"Beachside Romance","emoji":"🏖️","coins":90,"animation":""},{"category":"Naija Love","name":"Matching Outfits","emoji":"👕","coins":70,"animation":""},{"category":"Naija Love","name":"My Person","emoji":"🫶","coins":45,"animation":""},{"category":"Naija Love","name":"Omo Mi Treasure","emoji":"❤️","coins":50,"animation":""},{"category":"Naija Love","name":"Sweet Wahala","emoji":"😘","coins":40,"animation":""},{"category":"Naija Love","name":"Naija Royal Couple","emoji":"👑","coins":150,"animation":""},{"category":"Naija Love","name":"Our Love Story","emoji":"💞","coins":200,"animation":""}];
-  const jcWalletGiftCategories = [...new Set(jcWalletGifts.map(g => g.category))];
-  
+  const jcWalletGiftData = [
+["Popular","Rose","🌹",5],
+["Popular","Heart","❤️",10],
+["Popular","Coffee","☕",15],
+["Popular","Chocolate","🍫",20],
+["Popular","Love Letter","💌",25],
+["Popular","Teddy Bear","🧸",30],
+["Popular","Bouquet","💐",40],
+["Popular","Crown","👑",50],
+["Popular","Diamond","💎",100],
+
+["Celebration","Star","⭐",105],
+["Celebration","Confetti","🎉",110],
+["Celebration","Balloon","🎈",150],
+["Celebration","Cake","🎂",160],
+["Celebration","Fireworks","🎆",115],
+["Celebration","Trophy","🏆",120],
+["Celebration","Medal","🏅",180],
+["Celebration","Champagne Pop","🍾",125],
+
+["Music","Music Note","🎵",165],
+["Music","Headphones","🎧",155],
+["Music","Microphone","🎤",185],
+["Music","Guitar","🎸",230],
+["Music","Drum","🥁",335],
+["Music","DJ Set","🎛️",340],
+["Music","Disco Ball","🪩",450],
+
+["Everyday","Coffee Cup","🥤",190],
+["Everyday","Pizza","🍕",140],
+["Everyday","Burger","🍔",170],
+["Everyday","Ice Cream","🍦",220],
+["Everyday","Pizza Box","🍱",215],
+["Everyday","Sneaker","👟",355],
+["Everyday","Camera","📸",1275],
+["Everyday","Pocket","👝",1260],
+
+["Premium","Sport Car","🏎️",1500],
+["Premium","Yacht","🛥️",1555],
+["Premium","Private","✈️",1605],
+["Premium","Castle","🏰",1580],
+["Premium","Planet","🪐",1620],
+["Premium","Lion","🦁",1700],
+["Premium","Phoenix","🔥",1900],
+["Premium","Universe","🌌",5000],
+["Premium","Galaxy","🌠",3000],
+["Premium","Legend","🐉",4000],
+
+["Romantic","Naija Love Bird","🕊️",1715],
+["Romantic","Ankara Love Set","👗",1350],
+["Romantic","Aso Ebi Couple","🧵",1345],
+["Romantic","Royal Gele","👑",1375],
+["Romantic","Agbada Gentleman","🤵",1415],
+["Romantic","Coral Bead Love","📿",1525],
+["Romantic","Promise Ring","💍",1875],
+["Romantic","Forever Ring","💎",1890],
+["Romantic","Love Letter from Naija","💌",360],
+["Romantic","My Owambe Date","🎊",535],
+["Romantic","Wedding Bell","🔔",420],
+["Romantic","Bridal Bouquet","💐",755],
+["Romantic","Suya Date Night","🍢",305],
+["Romantic","Jollof for Two","🍛",365],
+["Romantic","Puff Puff Sweetheart","🍩",130],
+["Romantic","Zobo Sweetheart","🧃",175],
+["Romantic","Palm Wine Toast","🥂",405],
+["Romantic","Malt for My Love","🥤",255],
+["Romantic","Highlife Serenade","🎷",555],
+["Romantic","Talking Drum Romance","🪘",1610],
+["Romantic","Lagos Sunset Date","🌇",1850],
+["Romantic","Beachside Romance","🏖️",2900],
+["Romantic","Matching Outfit","👕",1705],
+["Romantic","My Person","🫶",1445],
+["Romantic","Omo Mi Treasure","❤️",1505],
+["Romantic","Sweet Wahala","😘",2400],
+["Romantic","Naija Royal Couple","👑",1560],
+["Romantic","Our Love Story","💞",2000]
+];
+
+const jcWalletGifts = jcWalletGiftData.map(
+  ([category, name, emoji, coins]) => ({
+    category,
+    name,
+    emoji,
+    coins,
+    animation: ""
+  })
+);
+
+const jcWalletGiftCategories = [
+  ...new Set(jcWalletGifts.map(g => g.category))
+];
   function showJCLiveGiftBurst(gift, senderName) {
     if (!stage || !gift) return;
 
