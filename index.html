@@ -8523,11 +8523,56 @@ function attachLocalHostTile(track){
       }
     },err=>console.warn('JC Live invitation notification fallback failed:',err));
   }
-  function watchConnectedGuests(){
-    const box=$('jcLiveConnectedGuests');if(!box)return;const participants=lkRoom?[...lkRoom.remoteParticipants.values()].filter(p=>p.identity!==window.jcFirebase.auth.currentUser?.uid && [...p.trackPublications.values()].some(pub=>pub.source==='camera'||pub.source==='microphone')):[];
-    const rows=participants.map(p=>({id:p.identity,displayName:p.name||p.identity,username:'Live guest'}));
-    renderLiveMemberRows(box,rows,'Remove',async(row,btn)=>{btn.disabled=true;try{await window.jcFirebase.setDoc(window.jcFirebase.doc(window.jcFirebase.db,'liveSessions',lkRoomName,'guestControls',row.id),{action:'remove',updatedAt:window.jcFirebase.serverTimestamp()},{merge:true});addStatus('Removal request sent to '+row.displayName+'.');}catch(e){btn.disabled=false;addStatus('Could not remove guest: '+e.message);}});
-  }
+  async function watchConnectedGuests(){
+    const box=$('jcLiveConnectedGuests');
+    const fb=window.jcFirebase;
+    if(!box||!fb||!lkRoom)return;
+
+    const room=lkRoom;
+    const currentUser=fb.auth.currentUser;
+
+    const participants=[...room.remoteParticipants.values()]
+      .filter(p=>p.identity!==currentUser?.uid &&
+        [...p.trackPublications.values()].some(pub=>
+          pub.source==='camera'||pub.source==='microphone'
+        )
+      );
+
+    const rows=await Promise.all(participants.map(async p=>{
+      let data={};
+      try{
+        const snap=await fb.getDoc(fb.doc(fb.db,'User',p.identity));
+        if(snap.exists())data=snap.data()||{};
+      }catch(error){
+        console.warn('JC Live guest profile lookup failed:',error);
+      }
+
+      return {
+        id:p.identity,
+        displayName:data.displayName||data.profileName||
+          data.name||p.name||'JC Member',
+        username:data.username||data.handle||'Live guest',
+        photoURL:data.photoURL||data.profilePhoto||data.avatar||''
+      };
+    }));
+
+    if(room!==lkRoom||!box.isConnected)return;
+
+    renderLiveMemberRows(box,rows,'Remove',async(row,btn)=>{
+      btn.disabled=true;
+      try{
+        await fb.setDoc(
+          fb.doc(fb.db,'liveSessions',lkRoomName,'guestControls',row.id),
+          {action:'remove',updatedAt:fb.serverTimestamp()},
+          {merge:true}
+        );
+        addStatus('Removal request sent to '+row.displayName+'.');
+      }catch(e){
+        btn.disabled=false;
+        addStatus('Could not remove guest: '+e.message);
+      }
+    });
+}
   function configureGuestStage(role){guestTools(role==='host'?'host':'guest');if(role==='host'&&lkRoomName){watchConnectedGuests();}}
 
   async function connectLive(roomName, role) {
