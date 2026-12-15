@@ -535,11 +535,17 @@ document.querySelectorAll("[data-action]").forEach(button=>{
    const submit=document.getElementById("fund-submit");
 
    function updatePreview(){
-    const amount=Number(amountInput.value||0);
-    const valid=Number.isSafeInteger(amount)&&amount>=15&&amount<=5000000&&amount%15===0;
-    preview.textContent="You will receive "+(valid?Math.floor(amount/15).toLocaleString("en-NG"):0)+" JC Coins";
-    costPreview.textContent=valid?"Deposit amount: ₦"+amount.toLocaleString("en-NG"):"Enter a whole naira amount in multiples of ₦15.";
-   }
+  const amount=Number(amountInput.value||0);
+  const valid=Number.isSafeInteger(amount)&&amount>=100&&amount<=5000000;
+  const coins=valid?Math.round((amount/15)*100)/100:0;
+
+  preview.textContent="You will receive "+
+    (valid?coins.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):"0.00")+" JC Coins";
+
+  costPreview.textContent=valid
+    ?"Deposit amount: ₦"+amount.toLocaleString("en-NG")
+    :"Enter any whole-naira amount from ₦100.";
+  }
    preset.addEventListener("change",()=>{
     if(preset.value)amountInput.value=Number(preset.value)*15;
     updatePreview();
