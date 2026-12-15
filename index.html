@@ -10904,6 +10904,19 @@ send('JC_CONNECT_ACCOUNT',{
         window.location.assign(result.authorization_url);
         return;
       }
+            if(event.data.type==='JC_WALLET_LOAD_BANKS'){
+        const r=await fetch(api+'withdraw',{
+          method:'POST',
+          headers:{
+            'Content-Type':'application/json',
+            'Authorization':'Bearer '+idToken
+          },
+          body:JSON.stringify({action:'banks'})
+        });
+        const result=await r.json().catch(()=>({}));
+        send('JC_WALLET_BANK_LIST',result);
+        return;
+      }
       if(event.data.type==='JC_WALLET_RESOLVE_BANK'){
   const r=await fetch(api+'withdraw',{
     method:'POST',
