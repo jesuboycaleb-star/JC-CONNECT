@@ -9378,13 +9378,21 @@ stage.appendChild(burst);
         break;
 
       case "fly":
-      case "sail":
-        frames = [
-          {transform:move(-190,50,.3,-15),opacity:0},
-          {transform:move(0,-20,1.4,5),opacity:1},
-          {transform:move(190,-80,.2,15),opacity:0}
-        ];
-        break;
+  frames = [
+    {transform:move(-190,50,.3,-15),opacity:0},
+    {transform:move(0,-20,1.4,5),opacity:1},
+    {transform:move(190,-80,.2,15),opacity:0}
+  ];
+  break;
+
+case "sail":
+  frames = [
+    {transform:move(-190,35,.35,-12),opacity:0},
+    {transform:move(-65,-5,1.1,5),opacity:1},
+    {transform:move(65,12,1.15,-5),opacity:1},
+    {transform:move(190,-20,.35,12),opacity:0}
+  ];
+  break;
 
       case "race":
       case "sprint":
