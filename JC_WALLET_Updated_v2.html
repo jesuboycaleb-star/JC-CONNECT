@@ -514,8 +514,8 @@ document.querySelectorAll("[data-action]").forEach(button=>{
       </select>
      </label>
      <label class="form-field">Amount to deposit (NGN)
-      <input id="fund-amount" name="amount" type="number" min="15" max="5000000" step="15" placeholder="Enter amount in naira" required>
-     </label>
+    <input id="fund-amount" name="amount" type="number" min="100" max="5000000" step="1" inputmode="numeric" placeholder="Enter any amount in naira" required> 
+    </label>
      <div class="rowcard">
       <strong id="fund-preview">You will receive 0 JC Coins</strong>
       <p id="fund-cost-preview">Enter an amount to calculate your coins.</p>
