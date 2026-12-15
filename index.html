@@ -9203,9 +9203,16 @@ if (recipientTile) {
   burst.style.top =
     (tileRect.top - stageRect.top + tileRect.height / 2) + "px";
 
-  burst.style.width = "min(88vw,300px)";
-}
+  burst.style.width = "min(42vw,170px)";
+  burst.style.padding = "8px";
 
+  emoji.style.fontSize =
+    tier === "legendary" ? "58px" : "46px";
+
+  title.style.fontSize = "14px";
+  sender.style.fontSize = "10px";
+  amount.style.fontSize = "9px";
+}
 stage.appendChild(burst);
 
   const particleCount = tier === "legendary" ? 18 : 12;
