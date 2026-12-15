@@ -1,3 +1,4 @@
+
 const crypto = require("crypto");
 
 const APP_ORIGIN = "https://jc-connect.pages.dev";
@@ -81,6 +82,10 @@ function str(v) { return { stringValue: String(v ?? "") }; }
 function integer(v) { return { integerValue: String(v) }; }
 function decimal(v) { return { doubleValue: Number(v) }; }
 function timestamp(v) { return { timestampValue: v }; }
+
+function coinValue(v) {
+  return Number.isInteger(v) ? integer(v) : decimal(v);
+}
 
 function docUrl(base, path) {
   return base + "/" + path.split("/").map(encodeURIComponent).join("/");
@@ -265,7 +270,6 @@ module.exports = async function handler(req, res) {
       return send(res, 409, { success: false, error: "This creator has not initialized JC WALLET. No coins were deducted." });
     }
 
-    // Use an already-read snapshot if the owner is the sender or creator.
     let ownerWallet;
     if (user.uid === OWNER_UID) ownerWallet = senderWallet;
     else if (creator.uid === OWNER_UID) ownerWallet = creatorWallet;
@@ -308,8 +312,12 @@ module.exports = async function handler(req, res) {
 
     const coins = gift[1];
     const balance = num(senderWallet.fields?.coinBalance);
-    if (!Number.isSafeInteger(balance) || balance < coins) {
-      return send(res, 400, { success: false, error: "Insufficient JC Coins. No coins were deducted." });
+
+    if (!Number.isFinite(balance) || balance < 0 || balance < coins) {
+      return send(res, 400, {
+        success: false,
+        error: "Insufficient JC Coins. No coins were deducted."
+      });
     }
 
     const gross = coins * COIN_NAIRA;
@@ -317,7 +325,8 @@ module.exports = async function handler(req, res) {
     const platformShare = Math.round((gross - creatorShare) * 100) / 100;
     const creatorEarnings = Math.round((num(creatorWallet.fields?.creatorEarningsNaira) + creatorShare) * 100) / 100;
     const ownerEarnings = Math.round((num(ownerWallet.fields?.platformEarningsNaira) + platformShare) * 100) / 100;
-    const newBalance = balance - coins;
+
+    const newBalance = Math.round((balance - coins) * 100) / 100;
     const now = new Date().toISOString();
 
     const fields = {
@@ -339,6 +348,7 @@ module.exports = async function handler(req, res) {
 
     const receivedUrl = docUrl(base, "wallets/" + creator.uid + "/receivedGifts/" + id);
     const walletChanges = new Map();
+
     function walletChange(uid, snapshot) {
       if (!walletChanges.has(uid)) {
         walletChanges.set(uid, {
@@ -350,7 +360,7 @@ module.exports = async function handler(req, res) {
       return walletChanges.get(uid);
     }
 
-    walletChange(user.uid, senderWallet).fields.coinBalance = integer(newBalance);
+    walletChange(user.uid, senderWallet).fields.coinBalance = coinValue(newBalance);
     walletChange(creator.uid, creatorWallet).fields.creatorEarningsNaira = decimal(creatorEarnings);
     walletChange(OWNER_UID, ownerWallet).fields.platformEarningsNaira = decimal(ownerEarnings);
 
@@ -379,6 +389,7 @@ module.exports = async function handler(req, res) {
       const detail = await commit.text();
       console.error("Gift commit failed", commit.status, detail.slice(0, 300));
       const duplicate = await readDoc(sentUrl, headers);
+
       if (duplicate) {
         const latest = await readDoc(senderUrl, headers);
         return send(res, 200, {
@@ -396,6 +407,7 @@ module.exports = async function handler(req, res) {
           message: "Gift was delivered; duplicate confirmation recovered."
         });
       }
+
       return send(res, 409, {
         success: false,
         error: "The gift transaction could not be confirmed. Refresh your wallet before trying again."
@@ -425,4 +437,3 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-      
