@@ -9183,7 +9183,30 @@ burst.dataset.recipientUid = recipientUid || "";
   amount.style.cssText = "display:inline-block;margin-top:10px;padding:7px 15px;border-radius:20px;background:#ffe5a7;color:#28152e;font-size:12px";
 
   burst.append(particles,emoji,title,sender,amount);
-  stage.appendChild(burst);
+  const recipientKey = recipientUid
+  ? guestTileKey(recipientUid)
+  : "";
+
+const recipientTile = recipientKey
+  ? Array.from(
+      document.querySelectorAll(".jc-live-guest-video-tile")
+    ).find(tile => tile.dataset.identity === recipientKey)
+  : null;
+
+if (recipientTile) {
+  const tileRect = recipientTile.getBoundingClientRect();
+  const stageRect = stage.getBoundingClientRect();
+
+  burst.style.left =
+    (tileRect.left - stageRect.left + tileRect.width / 2) + "px";
+
+  burst.style.top =
+    (tileRect.top - stageRect.top + tileRect.height / 2) + "px";
+
+  burst.style.width = "min(88vw,300px)";
+}
+
+stage.appendChild(burst);
 
   const particleCount = tier === "legendary" ? 18 : 12;
 
