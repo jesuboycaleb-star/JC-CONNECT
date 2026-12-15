@@ -5007,7 +5007,8 @@ if(window.jcSendPushNotification){
   }
 } else {
   console.warn('JC push sender is not available on this page.');
- } catch(error){ console.warn('Notification write failed:',error); }
+    }
+  } catch(error){ console.warn('Notification write failed:',error); }
 }
 async function jcSaveSettingGroup(section, values) {
   const fb=window.jcFirebase,user=jcCurrentUser(); if(!user) throw new Error('Sign in first.');
