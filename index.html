@@ -3283,8 +3283,7 @@ jcGetPushMessaging().then(messaging=>onMessage(messaging,payload=>{
 })).catch(error=>console.info('JC Web Push foreground listener unavailable:',error.message));
 document.addEventListener('click',async event=>{
   const button=event.target.closest('#jcEnablePushButton');if(!button)return;
-  const status=document.getElementById('jcPushStatus');button.disabled=true;button.textContent='Enabling…';
-  try{await jcEnableDevicePush();if(status)status.textContent='Enabled on this device. You can change permission in phone/browser settings.';button.textContent='Notifications enabled';}
+  const status=button.parentElement?.querySelector('#jcPushStatus');button.disabled=true;button.textContent='Enabling…';try{await jcEnableDevicePush();if(status)status.textContent='Enabled on this device. You can change permission in phone/browser settings.';button.textContent='Notifications enabled';}
   catch(error){if(status)status.textContent=error.message;button.textContent='Try again';}
   finally{button.disabled=false;}
 });
