@@ -9095,7 +9095,9 @@ card.disabled = false;
   $('jcLiveManageGuests')?.addEventListener('click',()=>showGuestPanel(true));
   $('jcLiveRequestJoin')?.addEventListener('click',()=>{showGuestPanel(true);});
   $('jcLiveGuestPanelClose')?.addEventListener('click',()=>showGuestPanel(false));
-  $('jcLiveShowViewers')?.addEventListener('click',()=>{
+  stage.addEventListener('click',event=>{
+  if(!event.target?.closest('#jcLiveShowViewers'))return;
+
   const host=$('jcLiveHostGuestTools');
   const viewer=$('jcLiveViewerGuestTools');
   const title=document.querySelector('#jcLiveGuestPanel .jc-live-guest-panel-head strong');
@@ -9105,6 +9107,10 @@ card.disabled = false;
   if(title)title.textContent='Watching now';
 
   showGuestPanel(true);
+
+  if(lkRole==='host'){
+    watchLiveAudience();
+  }
 });
   $('jcLiveMemberSearch')?.addEventListener('input',event=>{clearTimeout(lkGuestSearchTimer);const value=event.target.value;lkGuestSearchTimer=setTimeout(()=>searchLiveMembers(value),250);});
 
