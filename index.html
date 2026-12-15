@@ -11223,6 +11223,15 @@ send('JC_CONNECT_ACCOUNT',{
 
     const user=activeUser;
 
+        if(event.data.type==='JC_WALLET_NOTICE'){
+      window.jcNotice?.(
+        event.data.message||'Please try again.',
+        event.data.kind||'error',
+        event.data.heading||'JC CONNECT'
+      );
+      return;
+    }
+
     if(!user){
       const replyType=event.data.type==='JC_WALLET_SEND_GIFT'
   ?'JC_WALLET_GIFT_RESULT'
