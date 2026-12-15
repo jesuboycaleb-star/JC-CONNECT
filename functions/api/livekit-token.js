@@ -245,7 +245,29 @@ export async function onRequestPost({ request, env }) {
       throw new HttpError(409, "The creator's broadcast is not live yet.");
     }
 
-    const token = await signLiveKitJwt(apiKey, apiSecret, uid, roomName, canPublish);
+const profile = await readFirestoreDocument(
+  projectId,
+  `User/${uid}`,
+  idToken
+).catch(() => null);
+
+const displayName =
+  profile?.displayName ||
+  profile?.profileName ||
+  profile?.name ||
+  profile?.fullName ||
+  profile?.username ||
+  "JC Member";
+
+const token = await signLiveKitJwt(
+  apiKey,
+  apiSecret,
+  uid,
+  roomName,
+  canPublish,
+  role,
+  displayName
+);
     return json({
       success: true,
       token,
