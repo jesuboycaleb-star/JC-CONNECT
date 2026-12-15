@@ -70,12 +70,6 @@ module.exports = async function handler(req, res) {
     // Nigeria launch pricing: ₦15 per JC Coin.
     const amount = Number(req.body && req.body.amount);
 
-    if (!Number.isSafeInteger(amount) || amount < 15 || amount > 5000000) {
-      return send(res, 400, {
-        error: "Enter a valid amount between ₦15 and ₦5,000,000."
-      });
-    }
-
         if (!Number.isSafeInteger(amount) || amount < 100 || amount > 5000000) {
       return send(res, 400, {
         error: "Enter any whole-naira amount from ₦100 to ₦5,000,000."
@@ -83,10 +77,6 @@ module.exports = async function handler(req, res) {
     }
 
     const coins = Math.round((amount / 15) * 100) / 100;
-      });
-    }
-
-    const coins = amount / 15;
     const reference = "JCW_" + crypto.randomUUID().replace(/-/g, "");
 
     // Paystack amounts are sent in kobo.
