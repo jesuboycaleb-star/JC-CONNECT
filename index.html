@@ -11501,6 +11501,15 @@ if(event.data.type==='JC_WALLET_CHECK_WITHDRAWAL'){
 
     }catch(error){
       console.error('JC Wallet payment bridge error:',error);
+    if(
+ event.data.type==='JC_WALLET_LOAD_NOTIFICATION_PREFERENCES'||
+ event.data.type==='JC_WALLET_SAVE_NOTIFICATION_PREFERENCES'
+){
+ send('JC_WALLET_NOTIFICATION_PREFERENCES_ERROR',{
+  message:error?.message||'Could not save preferences.'
+ });
+ return;
+  }
 
       const replyType=event.data.type==='JC_WALLET_SEND_GIFT'
   ?'JC_WALLET_GIFT_RESULT'
