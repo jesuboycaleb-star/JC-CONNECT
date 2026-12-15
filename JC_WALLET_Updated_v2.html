@@ -730,9 +730,8 @@ window.addEventListener("message",event=>{
    if(status)status.textContent="Gift sent successfully! "+event.data.giftName+" was delivered to "+event.data.recipientHandle+". Creator earnings were credited.";
    if(submit){submit.textContent="Gift sent";submit.disabled=true;}
    if(Number.isFinite(Number(event.data.coinBalance))){
-    document.querySelector("#wallet .coins").textContent="🟡 "+Number(event.data.coinBalance).toLocaleString("en-NG")+" Coins";
-    document.getElementById("coin-tile").textContent=Number(event.data.coinBalance).toLocaleString("en-NG")+" Coins";
-    document.querySelector("#wallet .amount").textContent=money(Number(event.data.coinBalance)*15);
+    document.querySelector("#wallet .coins").textContent="🟡 "+Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";document.getElementById("coin-tile").textContent=Number(event.data.coinBalance).toLocaleString("en-NG")+" Coins";
+    document.getElementById("coin-tile").textContent=Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
    }
    requestCreatorGiftHistory();
   }else{
@@ -905,17 +904,24 @@ if(search) search.dispatchEvent(new Event("input"));
   const ownerValue=document.getElementById("owner-earnings-tile-value");
   if(ownerValue)ownerValue.textContent=money(ownerEarningsNaira);
 
-  amount.textContent=money(coinBalance*15);
-  coins.textContent="🟡 "+coinBalance.toLocaleString("en-NG")+" Coins";
-  document.getElementById("coin-tile").textContent=coinBalance.toLocaleString("en-NG")+" Coins";
-  document.getElementById("creator-tile").textContent=money(creatorEarnings);
-  document.getElementById("advertising-tile").textContent=money(advertisingBalance);
-  document.getElementById("creator-earnings").textContent=money(creatorEarningsNaira);
-  const creatorStatus=document.getElementById("creator-withdrawal-status");
-  if(creatorStatus)creatorStatus.textContent=creatorEarningsNaira>=10000?"Eligible — minimum reached":"Minimum withdrawal is ₦10,000";
-  status.textContent="Connected successfully — wallet balances are loaded from Firestore.";
-  document.getElementById("jc-connect-link-status").textContent="Connected successfully — this wallet is linked to your signed-in JC CONNECT account.";
- }
+  
+amount.textContent=money(coinBalance*15);
+coins.textContent="🟡 "+coinBalance.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
+document.getElementById("coin-tile").textContent=coinBalance.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
+document.getElementById("creator-tile").textContent=money(creatorEarnings);
+document.getElementById("advertising-tile").textContent=money(advertisingBalance);
+document.getElementById("creator-earnings").textContent=money(creatorEarningsNaira);
+
+const creatorStatus=document.getElementById("creator-withdrawal-status");
+if(creatorStatus){
+  creatorStatus.textContent=creatorEarningsNaira>=10000
+    ?"Eligible — minimum reached"
+    :"Minimum withdrawal is ₦10,000";
+}
+
+status.textContent="Connected successfully — wallet balances are loaded from Firestore.";
+document.getElementById("jc-connect-link-status").textContent="Connected successfully — this wallet is linked to your signed-in JC CONNECT account.";
+}
 });
 
 document.querySelectorAll("[data-setting]").forEach(button=>{
