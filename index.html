@@ -9170,7 +9170,12 @@ function showJCLiveGiftBurst(gift, senderName, recipientUid, recipientName) {
   title.style.cssText = "display:block;color:#ffe6a9;font-size:21px;font-weight:1000";
 
   const sender = document.createElement("small");
-  sender.textContent = (senderName || "A JC Member") + " sent a gift";
+  sender.textContent =
+  (senderName || "A JC Member") +
+  " sent a gift to " +
+  (recipientName || "JC Creator");
+
+burst.dataset.recipientUid = recipientUid || "";
   sender.style.cssText = "display:block;color:white;font-size:13px;margin-top:7px";
 
   const amount = document.createElement("b");
