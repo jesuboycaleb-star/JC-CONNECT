@@ -76,9 +76,13 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (amount % 15 !== 0) {
+        if (!Number.isSafeInteger(amount) || amount < 100 || amount > 5000000) {
       return send(res, 400, {
-        error: "The amount must be a multiple of ₦15."
+        error: "Enter any whole-naira amount from ₦100 to ₦5,000,000."
+      });
+    }
+
+    const coins = Math.round((amount / 15) * 100) / 100;
       });
     }
 
