@@ -9026,64 +9026,249 @@ const jcWalletGifts = jcWalletGiftData.map(
 const jcWalletGiftCategories = [
   ...new Set(jcWalletGifts.map(g => g.category))
 ];
-  function showJCLiveGiftBurst(gift, senderName) {
-    if (!stage || !gift) return;
+  
+function showJCLiveGiftBurst(gift, senderName) {
+  if (!stage || !gift) return;
 
-    // Queue gifts so every animation gets its moment.
-    if (!showJCLiveGiftBurst.queue) showJCLiveGiftBurst.queue = [];
-    if (showJCLiveGiftBurst.busy) {
-      showJCLiveGiftBurst.queue.push({ gift, senderName });
-      return;
+  if (!showJCLiveGiftBurst.queue) showJCLiveGiftBurst.queue = [];
+  if (showJCLiveGiftBurst.busy) {
+    showJCLiveGiftBurst.queue.push({ gift, senderName });
+    return;
+  }
+  showJCLiveGiftBurst.busy = true;
+
+  const effects = {
+    "Rose":["🌹","🌸","💗","rain"],
+    "Heart":["❤️","💕","💞","pulse"],
+    "Coffee":["☕","♨️","🤎","steam"],
+    "Chocolate":["🍫","🍬","🤎","fall"],
+    "Love Letter":["💌","💋","💕","fly"],
+    "Teddy Bear":["🧸","💝","🌸","bounce"],
+    "Bouquet":["💐","🌷","🌺","bloom"],
+    "Crown":["👑","✨","💛","rise"],
+    "Diamond":["💎","💠","✨","shine"],
+
+    "Star":["⭐","🌟","✨","twinkle"],
+    "Confetti":["🎉","🎊","🥳","explode"],
+    "Balloon":["🎈","🎈","🎈","float"],
+    "Cake":["🎂","🕯️","🍰","rise"],
+    "Fireworks":["🎆","🎇","✨","explode"],
+    "Trophy":["🏆","🥇","✨","rise"],
+    "Medal":["🏅","🥇","⭐","swing"],
+    "Champagne Pop":["🍾","🥂","✨","explode"],
+
+    "Music Note":["🎵","🎶","🎼","dance"],
+    "Headphones":["🎧","🎵","💜","pulse"],
+    "Microphone":["🎤","🎶","🎵","sing"],
+    "Guitar":["🎸","🎼","🎵","strum"],
+    "Drum":["🥁","🪘","🎶","beat"],
+    "DJ Set":["🎛️","🎧","🎵","dance"],
+    "Disco Ball":["🪩","✨","🕺","disco"],
+
+    "Coffee Cup":["🥤","🧋","♨️","steam"],
+    "Pizza":["🍕","🧀","🍅","spin"],
+    "Burger":["🍔","🍟","🥬","bounce"],
+    "Ice Cream":["🍦","🍨","🍓","float"],
+    "Pizza Box":["🍱","🍕","✨","open"],
+    "Sneaker":["👟","💨","⚡","sprint"],
+    "Camera":["📸","✨","💥","flash"],
+    "Pocket":["👝","💰","✨","swing"],
+
+    "Sport Car":["🏎️","💨","⚡","race"],
+    "Yacht":["🛥️","🌊","⛵","sail"],
+    "Private":["✈️","☁️","💨","fly"],
+    "Castle":["🏰","✨","👑","rise"],
+    "Planet":["🪐","🌍","✨","orbit"],
+    "Lion":["🦁","👑","🔥","roar"],
+    "Phoenix":["🔥","🪽","✨","flame"],
+    "Universe":["🌌","🪐","🌠","cosmos"],
+    "Galaxy":["🌠","🌌","💫","galaxy"],
+    "Legend":["🐉","🔥","⚡","dragon"],
+
+    "Naija Love Bird":["🕊️","💚","💗","fly"],
+    "Ankara Love Set":["👗","🧵","🌺","fabric"],
+    "Aso Ebi Couple":["🧵","👗","🤵","couple"],
+    "Royal Gele":["👑","🧣","✨","wear"],
+    "Agbada Gentleman":["🤵","👑","🧵","agbada"],
+    "Coral Bead Love":["📿","💎","❤️","beads"],
+    "Promise Ring":["💍","✨","💕","ring"],
+    "Forever Ring":["💎","💍","✨","ring"],
+    "Love Letter from Naija":["💌","🇳🇬","💚","fly"],
+    "My Owambe Date":["🎊","💃","🥁","party"],
+    "Wedding Bell":["🔔","💒","💕","swing"],
+    "Bridal Bouquet":["💐","👰","🌸","bloom"],
+    "Suya Date Night":["🍢","🔥","❤️","grill"],
+    "Jollof for Two":["🍛","🍅","🥄","serve"],
+    "Puff Puff Sweetheart":["🍩","🍯","💕","bounce"],
+    "Zobo Sweetheart":["🧃","🌺","💜","pour"],
+    "Palm Wine Toast":["🥂","🌴","✨","toast"],
+    "Malt for My Love":["🥤","💛","💕","pour"],
+    "Highlife Serenade":["🎷","🎺","🎶","serenade"],
+    "Talking Drum Romance":["🪘","🥁","❤️","beat"],
+    "Lagos Sunset Date":["🌇","🌴","🧡","sunset"],
+    "Beachside Romance":["🏖️","🌊","🐚","wave"],
+    "Matching Outfit":["👕","👗","💕","couple"],
+    "My Person":["🫶","💗","✨","heart"],
+    "Omo Mi Treasure":["❤️","💎","✨","treasure"],
+    "Sweet Wahala":["😘","💋","💕","kiss"],
+    "Naija Royal Couple":["👑","🤴","👸","royal"],
+    "Our Love Story":["💞","💌","🌹","story"]
+  };
+
+  const coins = Number(gift.coins) || 0;
+  const config = effects[gift.name] || ["🎁","✨","💫","rise"];
+  const [mainSymbol, particleA, particleB, motion] = config;
+
+  const tier = coins >= 3000 ? "legendary"
+    : coins >= 1000 ? "premium"
+    : coins >= 300 ? "epic"
+    : coins >= 100 ? "medium" : "small";
+
+  const burst = document.createElement("div");
+  burst.className = "jc-live-gift-burst jc-gift-" + tier;
+  burst.dataset.giftEffect = motion;
+  burst.style.pointerEvents = "none";
+  burst.style.position = "absolute";
+  burst.style.left = "50%";
+  burst.style.top = "43%";
+  burst.style.transform = "translate(-50%,-50%)";
+  burst.style.zIndex = "35";
+  burst.style.textAlign = "center";
+  burst.style.width = "min(88vw,380px)";
+  burst.style.padding = "15px";
+  burst.style.borderRadius = "25px";
+  burst.style.border = "2px solid #ffe1a0";
+  burst.style.background = "linear-gradient(145deg,#382052f5,#10152cf5)";
+  burst.style.boxShadow = "0 0 45px #e9b65c88,0 15px 50px #0009";
+  burst.setAttribute("aria-live","polite");
+
+  const particles = document.createElement("div");
+  particles.style.position = "absolute";
+  particles.style.inset = "-65px";
+  particles.style.overflow = "visible";
+  particles.style.pointerEvents = "none";
+
+  const emoji = document.createElement("div");
+  emoji.textContent = mainSymbol;
+  emoji.style.position = "relative";
+  emoji.style.zIndex = "2";
+  emoji.style.fontSize = tier === "legendary" ? "105px" : "78px";
+  emoji.style.filter = "drop-shadow(0 5px 20px #ffd36a)";
+  emoji.style.margin = "8px auto";
+
+  const title = document.createElement("strong");
+  title.textContent = gift.name || "A gift";
+  title.style.cssText = "display:block;color:#ffe6a9;font-size:21px;font-weight:1000";
+
+  const sender = document.createElement("small");
+  sender.textContent = (senderName || "A JC Member") + " sent a gift";
+  sender.style.cssText = "display:block;color:white;font-size:13px;margin-top:7px";
+
+  const amount = document.createElement("b");
+  amount.textContent = coins.toLocaleString() + " JC COINS";
+  amount.style.cssText = "display:inline-block;margin-top:10px;padding:7px 15px;border-radius:20px;background:#ffe5a7;color:#28152e;font-size:12px";
+
+  burst.append(particles,emoji,title,sender,amount);
+  stage.appendChild(burst);
+
+  const particleCount = tier === "legendary" ? 18 : 12;
+
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement("span");
+    particle.textContent = i % 2 ? particleA : particleB;
+    particle.style.position = "absolute";
+    particle.style.left = "50%";
+    particle.style.top = "50%";
+    particle.style.fontSize = (22 + (i % 4) * 8) + "px";
+    particle.style.pointerEvents = "none";
+    particles.appendChild(particle);
+
+    const angle = (Math.PI * 2 * i) / particleCount;
+    const distance = 75 + (i % 4) * 35;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+
+    let frames;
+
+    switch (motion) {
+      case "rain":
+      case "fall":
+      case "explode":
+        frames = [
+          {transform:"translate(0,-100px) scale(.3)",opacity:0},
+          {transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(180deg)`,opacity:1},
+          {transform:`translate(${dx*1.4}px,${dy+160}px) rotate(360deg)`,opacity:0}
+        ];
+        break;
+      case "orbit":
+      case "cosmos":
+      case "galaxy":
+      case "disco":
+        frames = [
+          {transform:"translate(0,0) rotate(0deg) scale(.5)",opacity:0},
+          {transform:`translate(${dx}px,${dy}px) rotate(180deg) scale(1.4)`,opacity:1},
+          {transform:`translate(${-dx}px,${-dy}px) rotate(360deg) scale(.6)`,opacity:0}
+        ];
+        break;
+      case "race":
+      case "sprint":
+      case "fly":
+      case "sing":
+        frames = [
+          {transform:`translate(${-dx}px,${dy}px) scale(.5)`,opacity:0},
+          {transform:`translate(${dx}px,${-dy}px) scale(1.4)`,opacity:1},
+          {transform:`translate(${dx*1.5}px,${dy}px) scale(.5)`,opacity:0}
+        ];
+        break;
+      case "pulse":
+      case "beat":
+      case "roar":
+      case "flame":
+        frames = [
+          {transform:"translate(0,0) scale(.2)",opacity:0},
+          {transform:`translate(${dx/2}px,${dy/2}px) scale(1.5)`,opacity:1},
+          {transform:"translate(0,0) scale(.2)",opacity:0}
+        ];
+        break;
+      default:
+        frames = [
+          {transform:"translate(0,65px) rotate(-40deg) scale(.3)",opacity:0},
+          {transform:`translate(${dx}px,${dy}px) rotate(25deg) scale(1.3)`,opacity:1},
+          {transform:`translate(${dx*1.3}px,${dy-100}px) rotate(90deg) scale(.4)`,opacity:0}
+        ];
     }
 
-    showJCLiveGiftBurst.busy = true;
-
-    const coins = Number(gift.coins) || 0;
-    const tier = coins >= 1000 ? 'legendary'
-      : coins >= 300 ? 'premium'
-      : coins >= 100 ? 'epic'
-      : coins >= 40 ? 'medium' : 'small';
-
-    const burst = document.createElement('div');
-    burst.className = 'jc-live-gift-burst jc-gift-' + tier;
-    burst.setAttribute('aria-live', 'polite');
-
-    const sparkle = document.createElement('div');
-    sparkle.className = 'jc-gift-sparkles';
-    sparkle.textContent = '✦　✧　✦　✧　✦';
-
-    const emoji = document.createElement('span');
-    emoji.className = 'jc-live-gift-burst-emoji';
-    emoji.textContent = gift.emoji || '🎁';
-
-    const title = document.createElement('strong');
-    title.textContent = gift.name || 'A gift';
-
-    const sender = document.createElement('small');
-    sender.textContent = (senderName || 'A JC Member') + ' sent a gift';
-
-    const amount = document.createElement('b');
-    amount.textContent = coins.toLocaleString() + ' JC COINS';
-
-    const celebration = document.createElement('div');
-    celebration.className = 'jc-gift-celebration';
-    celebration.textContent = '♥  ✦  ♥  ✧  ♥';
-
-    burst.append(sparkle, emoji, title, sender, amount, celebration);
-    stage.appendChild(burst);
-
-    const duration = tier === 'legendary' ? 6500
-      : tier === 'premium' ? 5500
-      : tier === 'epic' ? 4200 : 3000;
-
-    window.setTimeout(() => {
-      burst.remove();
-      showJCLiveGiftBurst.busy = false;
-
-      const next = showJCLiveGiftBurst.queue.shift();
-      if (next) showJCLiveGiftBurst(next.gift, next.senderName);
-    }, duration);
+    if (particle.animate) {
+      particle.animate(frames,{
+        duration:2200 + (i % 5) * 180,
+        delay:i * 45,
+        easing:"cubic-bezier(.2,.7,.3,1)",
+        fill:"forwards"
+      });
+    }
   }
+
+  if (emoji.animate) {
+    emoji.animate(
+      [{transform:"scale(.3) rotate(-20deg)",opacity:0},
+       {transform:"scale(1.18) rotate(8deg)",opacity:1},
+       {transform:"scale(1) rotate(0deg)",opacity:1}],
+      {duration:850,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}
+    );
+  }
+
+  const duration = tier === "legendary" ? 6500
+    : tier === "premium" ? 5500
+    : tier === "epic" ? 4500 : 3500;
+
+  window.setTimeout(() => {
+    burst.remove();
+    showJCLiveGiftBurst.busy = false;
+    const next = showJCLiveGiftBurst.queue.shift();
+    if (next) showJCLiveGiftBurst(next.gift,next.senderName);
+  },duration);
+}
+
 
   function showGiftNotConnected() {
     let overlay = document.getElementById('jcLiveGiftCatalogue');
