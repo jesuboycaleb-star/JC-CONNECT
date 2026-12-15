@@ -9100,7 +9100,7 @@ function showJCLiveGiftBurst(gift, senderName, recipientUid, recipientName) {
     "Royal Gele":["👑","🧣","✨","wear"],
     "Agbada Gentleman":["🤵","👑","🧵","agbada"],
     "Coral Bead Love":["📿","💎","❤️","beads"],
-    "Promise Ring":["💍","✨","💕","ring"],
+    "Promise Ring":["💍","✨","💕","promise-ring"],
     "Forever Ring":["💎","💍","✨","ring"],
     "Love Letter from Naija":["💌","🇳🇬","💚","fly"],
     "My Owambe Date":["🎊","💃","🥁","party"],
@@ -9372,11 +9372,13 @@ stage.appendChild(burst);
         break;
 
       case "spin":
-      case "ring":
+            case "promise-ring":
         frames = [
-          {transform:move(0,70,.2,-360),opacity:0},
-          {transform:move(dx*.2,dy*.2,1.5,180),opacity:1},
-          {transform:move(0,-90,.2,720),opacity:0}
+          {transform:move(0,150,.1,-180),opacity:0},
+          {transform:move(0,35,.9,-90),opacity:1},
+          {transform:move(0,0,1.5,0),opacity:1},
+          {transform:move(0,-10,1.2,360),opacity:1},
+          {transform:move(0,-160,.2,540),opacity:0}
         ];
         break;
 
