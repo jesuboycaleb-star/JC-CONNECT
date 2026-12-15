@@ -8746,6 +8746,10 @@ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
     if (sdk.RoomEvent.Reconnected) lkRoom.on(sdk.RoomEvent.Reconnected, () => { addStatus('Connection restored. You are back in the live.'); updateViewerCount(); });
     lkRoom.on(sdk.RoomEvent.Disconnected, () => { if (role === 'viewer') addStatus('The creator has ended the live stream or is reconnecting. Try joining again in a moment.'); if (role === 'host' && lkRoomName===roomName && !lkStopInProgress) { clearLiveHeartbeat(); const fb=window.jcFirebase, user=fb?.auth?.currentUser; if(user) fb.setDoc(fb.doc(fb.db,'liveSessions',roomName),{status:'reconnecting',hostDisconnectedAt:fb.serverTimestamp(),reconnectDeadline:new Date(Date.now()+JC_LIVE_RECOVERY_MS),updatedAt:fb.serverTimestamp()},{merge:true}).catch(e=>console.warn('Could not save host reconnect window:',e)); } });
     await lkRoom.connect(creds.url, creds.token);
+        if(role==='host'){
+      setTimeout(watchConnectedGuests,250);
+      setTimeout(watchLiveAudience,350);
+  }
     if (role === 'host' || role === 'guest') {
       try { await lkRoom.localParticipant.enableCameraAndMicrophone(); }
       catch(permissionError) {
