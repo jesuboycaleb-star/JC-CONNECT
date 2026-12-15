@@ -16314,6 +16314,12 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
   animation:jcGiftRoyal 2.5s ease-in-out infinite;
 }
 
+.jc-live-gift-burst[data-gift-effect="promise-ring"]::before{
+  border:3px solid #ffd76a;
+  box-shadow:0 0 25px #ffd700,0 0 55px #ff9f43;
+  animation:jcGiftPromiseRing 1.8s ease-in-out infinite;
+  }
+  
 .jc-live-gift-burst[data-gift-effect="sing"]::before,
 .jc-live-gift-burst[data-gift-effect="strum"]::before,
 .jc-live-gift-burst[data-gift-effect="serenade"]::before,
@@ -16388,6 +16394,17 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
   to{transform:translate(-50%,-50%) scale(1.2)}
 }
 
+@keyframes jcGiftPromiseRing{
+  0%,100%{
+    transform:translate(-50%,-50%) scale(.7);
+    opacity:.5;
+  }
+  50%{
+    transform:translate(-50%,-50%) scale(1.25);
+    opacity:1;
+  }
+}
+  
 </style>
 
 <!-- JC CONNECT LIVE secure gifts + official 70-gift catalogue upgrade v3 -->
