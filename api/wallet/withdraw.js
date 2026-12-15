@@ -127,7 +127,7 @@ function responseBalance(config, available) {
   return { [config.responseField]: Math.round(available * 100) / 100 };
 }
 async function resolveBank(secret, bankCode, accountNumber) {
-  if (!/^\d{3}$/.test(bankCode)) throw new Error("Select a valid Nigerian bank.");
+  if (!/^\d{3,10}$/.test(bankCode)) throw new Error("Select a valid Nigerian bank.");
   if (!/^\d{10}$/.test(accountNumber)) throw new Error("Enter a valid 10-digit Nigerian account number.");
   const url = new URL("https://api.paystack.co/bank/resolve");
   url.searchParams.set("account_number", accountNumber);
