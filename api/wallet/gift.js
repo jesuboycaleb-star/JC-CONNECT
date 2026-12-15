@@ -173,6 +173,7 @@ async function findCreator(base, headers, handle) {
   if (!r.ok) throw new Error("Member lookup failed.");
 
   const normalize = v => String(v || "").trim().replace(/^@/, "").toLowerCase();
+const wanted = normalize(handle);
 
     const docs = (Array.isArray(rows) ? rows : [])
     .filter(x => x.document)
