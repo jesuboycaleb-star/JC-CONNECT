@@ -8128,17 +8128,83 @@ $('musicPost')?.addEventListener('click',()=>{
   // Backend-dependent actions are checked when the member actually starts/joins a stream.
   if (!stage) return;
 
-  function loadSDK() {
-    if (window.LivekitClient) return Promise.resolve(window.LivekitClient);
-    if (!lkSDKPromise) lkSDKPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js';
-      script.onload = () => window.LivekitClient ? resolve(window.LivekitClient) : reject(new Error('LiveKit SDK did not load.'));
-      script.onerror = () => reject(new Error('Could not download the LiveKit video SDK. Check your internet connection.'));
-      document.head.appendChild(script);
-    });
-    return lkSDKPromise;
+  
+function loadSDK() {
+  if (window.LivekitClient) {
+    return Promise.resolve(window.LivekitClient);
   }
+
+  if (!lkSDKPromise) {
+    lkSDKPromise = (async () => {
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js',
+        'https://unpkg.com/livekit-client/dist/livekit-client.umd.min.js'
+      ];
+
+      let lastError = null;
+
+      for (const src of sources) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            let finished = false;
+
+            const timer = setTimeout(() => {
+              if (finished) return;
+              finished = true;
+              script.remove();
+              reject(new Error('LiveKit SDK download timed out.'));
+            }, 12000);
+
+            script.src = src;
+            script.async = true;
+
+            script.onload = () => {
+              if (finished) return;
+              finished = true;
+              clearTimeout(timer);
+
+              if (window.LivekitClient) {
+                resolve();
+              } else {
+                script.remove();
+                reject(new Error('LiveKit SDK loaded but was unavailable.'));
+              }
+            };
+
+            script.onerror = () => {
+              if (finished) return;
+              finished = true;
+              clearTimeout(timer);
+              script.remove();
+              reject(new Error('LiveKit CDN could not be reached.'));
+            };
+
+            document.head.appendChild(script);
+          });
+
+          if (window.LivekitClient) {
+            console.info('JC Live: LiveKit SDK connected using', src);
+            return window.LivekitClient;
+          }
+        } catch (error) {
+          lastError = error;
+          console.warn('JC Live SDK source failed:', src, error);
+        }
+      }
+
+      throw new Error(
+        'Could not load the LiveKit video SDK from either CDN. Check your internet connection and try again.'
+      );
+    })().catch(error => {
+      lkSDKPromise = null;
+      throw error;
+    });
+  }
+
+  return lkSDKPromise;
+}
+
   function addStatus(message) {
     const target = $('jcLiveCommentStream'); if (!target) return;
     const p = document.createElement('p'); p.textContent = message; target.appendChild(p); target.scrollTop = target.scrollHeight;
