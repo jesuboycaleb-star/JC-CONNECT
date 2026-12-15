@@ -11254,11 +11254,10 @@ send('JC_CONNECT_ACCOUNT',{
       if(event.data.type==='JC_WALLET_START_PAYMENT'){
         const amount=Number(event.data.amount);
 
-        if(
+                if(
           !Number.isSafeInteger(amount)||
-          amount<15||
-          amount>5000000||
-          amount%15!==0
+          amount<100||
+          amount>5000000
         ){
           send('JC_WALLET_PAYMENT_STARTED',{
             success:false,
