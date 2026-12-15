@@ -378,6 +378,45 @@ module.exports = async function handler(req, res) {
       { update: { name: sentUrl, fields }, currentDocument: { exists: false } },
       { update: { name: receivedUrl, fields }, currentDocument: { exists: false } }
     );
+        const recipientNoticeUrl = docUrl(
+      base,
+      "User/" + creator.uid + "/notifications/" + id + "_received"
+    );
+    const senderNoticeUrl = docUrl(
+      base,
+      "User/" + user.uid + "/notifications/" + id + "_sent"
+    );
+
+    const recipientNotice = {
+      type: str("gift"),
+      fromUid: str(user.uid),
+      fromName: str(user.name),
+      text: str("sent you a " + giftName + " gift " + gift[0]),
+      giftId: str(id),
+      giftName: str(giftName),
+      emoji: str(gift[0]),
+      coins: integer(coins),
+      read: { booleanValue: false },
+      createdAt: timestamp(now)
+    };
+
+    const senderNotice = {
+      type: str("gift"),
+      fromUid: str(user.uid),
+      fromName: str("JC WALLET"),
+      text: str("You sent " + giftName + " to " + creator.handle + "."),
+      giftId: str(id),
+      giftName: str(giftName),
+      emoji: str(gift[0]),
+      coins: integer(coins),
+      read: { booleanValue: false },
+      createdAt: timestamp(now)
+    };
+
+    writes.push(
+      { update: { name: recipientNoticeUrl, fields: recipientNotice }, currentDocument: { exists: false } },
+      { update: { name: senderNoticeUrl, fields: senderNotice }, currentDocument: { exists: false } }
+    );
 
     const commit = await fetch(base + ":commit", {
       method: "POST",
