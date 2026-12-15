@@ -16168,6 +16168,117 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
 
 @media(max-width:390px){#jcLiveGiftCatalogue .jc-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:520px){#jcLiveGiftCatalogue{align-items:center}#jcLiveGiftCatalogue .jc-gift-sheet{border-radius:27px}}
+
+/* JC LIVE — gift-specific visual atmosphere */
+.jc-live-gift-burst::before,
+.jc-live-gift-burst::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  border-radius:50%;
+  z-index:0;
+}
+
+.jc-live-gift-burst::before{
+  width:180px;
+  height:180px;
+  left:50%;
+  top:42%;
+  border:2px solid #ffe6a966;
+  transform:translate(-50%,-50%) scale(.3);
+  animation:jcGiftHalo 2.2s ease-out infinite;
+}
+
+.jc-live-gift-burst::after{
+  inset:8px;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+}
+
+.jc-live-gift-burst[data-gift-effect="disco"]::before{
+  border:7px dotted #ffe68a;
+  box-shadow:0 0 25px #ff4de1,0 0 45px #4deaff;
+  animation:jcGiftDisco 2s linear infinite;
+}
+
+.jc-live-gift-burst[data-gift-effect="cosmos"]::before,
+.jc-live-gift-burst[data-gift-effect="galaxy"]::before,
+.jc-live-gift-burst[data-gift-effect="orbit"]::before{
+  border:2px dashed #c6a4ff;
+  box-shadow:0 0 30px #8a54ff,0 0 65px #37caff;
+  animation:jcGiftOrbit 5s linear infinite;
+}
+
+.jc-live-gift-burst[data-gift-effect="agbada"]::before,
+.jc-live-gift-burst[data-gift-effect="royal"]::before,
+.jc-live-gift-burst[data-gift-effect="wear"]::before{
+  border:3px double #e8bd65;
+  box-shadow:0 0 30px #e8bd6588;
+  animation:jcGiftRoyal 2.5s ease-in-out infinite;
+}
+
+.jc-live-gift-burst[data-gift-effect="sing"]::before,
+.jc-live-gift-burst[data-gift-effect="strum"]::before,
+.jc-live-gift-burst[data-gift-effect="serenade"]::before,
+.jc-live-gift-burst[data-gift-effect="dance"]::before{
+  border:3px solid #e99aff;
+  box-shadow:0 0 30px #a45dff;
+  animation:jcGiftMusic 1s ease-in-out infinite alternate;
+}
+
+.jc-live-gift-burst[data-gift-effect="race"]::before,
+.jc-live-gift-burst[data-gift-effect="sprint"]::before,
+.jc-live-gift-burst[data-gift-effect="fly"]::before{
+  border:3px dashed #8cecff;
+  box-shadow:0 0 35px #28bfff;
+  animation:jcGiftSpeed 1.1s ease-in-out infinite alternate;
+}
+
+.jc-live-gift-burst[data-gift-effect="bloom"]::before,
+.jc-live-gift-burst[data-gift-effect="heart"]::before,
+.jc-live-gift-burst[data-gift-effect="kiss"]::before,
+.jc-live-gift-burst[data-gift-effect="treasure"]::before{
+  border:3px solid #ff9fcf;
+  box-shadow:0 0 35px #ff4f9b99;
+  animation:jcGiftLove 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes jcGiftHalo{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  55%{opacity:.8}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}
+}
+
+@keyframes jcGiftDisco{
+  from{transform:translate(-50%,-50%) rotate(0deg) scale(.8)}
+  to{transform:translate(-50%,-50%) rotate(360deg) scale(1.15)}
+}
+
+@keyframes jcGiftOrbit{
+  from{transform:translate(-50%,-50%) rotate(0deg) scale(.7)}
+  to{transform:translate(-50%,-50%) rotate(360deg) scale(1.15)}
+}
+
+@keyframes jcGiftRoyal{
+  0%,100%{transform:translate(-50%,-50%) scale(.8);opacity:.45}
+  50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+}
+
+@keyframes jcGiftMusic{
+  from{transform:translate(-50%,-50%) scale(.75) rotate(-8deg)}
+  to{transform:translate(-50%,-50%) scale(1.12) rotate(8deg)}
+}
+
+@keyframes jcGiftSpeed{
+  from{transform:translate(-50%,-50%) scale(.7) rotate(-15deg)}
+  to{transform:translate(-50%,-50%) scale(1.2) rotate(15deg)}
+}
+
+@keyframes jcGiftLove{
+  from{transform:translate(-50%,-50%) scale(.75)}
+  to{transform:translate(-50%,-50%) scale(1.2)}
+}
+
 </style>
 
 <!-- JC CONNECT LIVE secure gifts + official 70-gift catalogue upgrade v3 -->
