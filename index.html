@@ -8445,9 +8445,54 @@ function attachLocalHostTile(track){
     finally{if(button)button.disabled=false;}
   }
   function renderLiveMemberRows(target, rows, actionLabel, action){
-    if(!target)return;target.innerHTML='';if(!rows.length){const small=document.createElement('small');small.textContent='Nothing here yet.';target.appendChild(small);return;}
-    rows.forEach(row=>{const item=document.createElement('div');item.className='jc-live-member-row';const img=document.createElement('img');img.src=row.photoURL||row.img||'';img.alt='';const info=document.createElement('div');info.className='info';const name=document.createElement('strong');name.textContent=row.displayName||row.name||'JC Member';const handle=document.createElement('small');handle.textContent=row.username?'@'+row.username.replace(/^@/,''):row.handle||'JC member';info.append(name,handle);const btn=document.createElement('button');btn.type='button';btn.textContent=actionLabel;btn.addEventListener('click',()=>action(row,btn));item.append(img,info,btn);target.appendChild(item);});
-  }
+    if(!target)return;
+    target.innerHTML='';
+
+    if(!rows.length){
+      const small=document.createElement('small');
+      small.textContent='Nothing here yet.';
+      target.appendChild(small);
+      return;
+    }
+
+    rows.forEach(row=>{
+      const item=document.createElement('div');
+      item.className='jc-live-member-row';
+
+      const nameText=row.displayName||row.name||'JC Member';
+      const img=document.createElement('img');
+      const fallback=typeof avatarFallback==='function'
+        ?avatarFallback(nameText):'';
+
+      img.src=row.photoURL||row.img||fallback;
+      img.alt=nameText;
+      img.onerror=()=>{
+        img.onerror=null;
+        if(fallback)img.src=fallback;
+      };
+
+      const info=document.createElement('div');
+      info.className='info';
+
+      const name=document.createElement('strong');
+      name.textContent=nameText;
+
+      const handle=document.createElement('small');
+      handle.textContent=row.username
+        ?'@'+row.username.replace(/^@/,'')
+        :row.handle||'JC member';
+
+      info.append(name,handle);
+
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent=actionLabel;
+      btn.addEventListener('click',()=>action(row,btn));
+
+      item.append(img,info,btn);
+      target.appendChild(item);
+    });
+}
   async function searchLiveMembers(value){
     const target=$('jcLiveMemberResults'),fb=window.jcFirebase,user=fb?.auth?.currentUser;if(!target||!user)return;
     const q=value.trim().toLowerCase();if(q.length<2){target.innerHTML='<small>Type at least 2 letters to find a member.</small>';return;}
