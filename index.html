@@ -9234,8 +9234,8 @@ card.disabled = false;
       await connectLive(roomName, 'viewer');
       configureGuestStage('viewer');
       const note = document.querySelector('.jc-live-preview-note'); if (note) note.textContent = 'LIVE · Watching now';
-      const status = document.querySelector('.jc-live-host small'); if (status) status.innerHTML = '<span class="jc-live-dot"></span> LIVE · <b id="jcLiveViewerCount">0</b> viewers';
-    } catch (err) { console.error('JC Live viewer error:', err); addStatus('Could not join this live: ' + err.message); }
+      const status = document.querySelector('.jc-live-host small'); if (status) status.innerHTML = '<span class="jc-live-dot"></span> LIVE · <button type="button" id="jcLiveShowViewers" style="border:0;background:transparent;color:#fff;font-weight:900;padding:0;text-decoration:underline">0</button> viewers';
+        catch (err) { console.error('JC Live viewer error:', err); addStatus('Could not join this live: ' + err.message); }
   }
   async function terminateLiveKitRoom(roomName,user){
     if(!roomName||!user)throw new Error('Missing livestream room or signed-in host.');
