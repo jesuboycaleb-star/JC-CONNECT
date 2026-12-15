@@ -8721,21 +8721,21 @@ lkRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => 
     ;
 });
     const refreshGuestMicState = participant => { const tile=lkGuestTileNodes.get(guestTileKey(participant?.identity||participant?.sid));const mic=tile?.querySelector('.jc-live-guest-mic-state');if(!mic)return;const pub=[...(participant?.audioTrackPublications?.values?.()||[])].find(item=>item.source==='microphone');mic.textContent=pub?.isMuted?'🔇 Muted':pub?'🎙 Mic on':'🎙 Mic status unavailable'; };
-    if(sdk.RoomEvent.TrackMuted)lkRoom.on(sdk.RoomEvent.TrackMuted,(publication,participant)=>refreshGuestMicState(participant));
-    if(sdk.RoomEvent.TrackUnmuted)lkRoom.on(sdk.RoomEvent.TrackUnmuted,(publication,participant)=>refreshGuestMicState(participant));
-lkRoom.on(sdk.RoomEvent.ParticipantConnected, participant => {
- lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
+    lkRoom.on(sdk.RoomEvent.ParticipantConnected, participant => {
+  updateViewerCount();
+
+  if(lkRole==='host'){
+    addStatus((participant.name||'A member')+' joined the live.');
+    setTimeout(watchConnectedGuests,250);
+    setTimeout(watchLiveAudience,350);
+  }
+});
+
+lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
   updateViewerCount();
   removeGuestTile(participant);
 
   if(lkRole==='host'){
-    setTimeout(watchConnectedGuests,250);
-    setTimeout(watchLiveAudience,350);
-  }
-}); 
-  updateViewerCount();
-  if(lkRole==='host'){
-    addStatus((participant.name||'A member')+' joined the live.');
     setTimeout(watchConnectedGuests,250);
     setTimeout(watchLiveAudience,350);
   }
