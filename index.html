@@ -8292,11 +8292,28 @@ $('musicPost')?.addEventListener('click',()=>{
     return el;
   }
   function restoreLocalVideo() {
-    const remote = $('jcLiveRemoteVideo'); if (remote) remote.remove();
-    const local = $('jcLiveFullVideo'); if (local) { local.style.display = ''; local.srcObject = null; }
-    document.querySelectorAll('audio[data-jc-live-audio="1"]').forEach(x => x.remove());
-    stage.classList.remove('jc-live-viewer-grid');
+  const local = $('jcLiveFullVideo');
+
+  // Restore host video before removing participant tiles
+  if (local) {
+    if (local.parentElement !== stage) {
+      stage.insertBefore(local, stage.firstChild);
+    }
+    local.style.display = '';
+    local.srcObject = null;
   }
+
+  const remote = $('jcLiveRemoteVideo');
+  if (remote) remote.remove();
+
+  document.querySelectorAll('audio[data-jc-live-audio="1"]')
+    .forEach(x => x.remove());
+
+  stage.classList.remove(
+    'jc-live-viewer-grid',
+    'jc-live-balanced-grid'
+  );
+}
   function guestTools(mode) {
     const tools=$('jcLiveGuestTools'), host=$('jcLiveHostGuestTools'), viewer=$('jcLiveViewerGuestTools');
     if(tools) tools.hidden = mode!=='host';
