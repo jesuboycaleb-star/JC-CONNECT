@@ -15043,7 +15043,7 @@ html,body{overscroll-behavior-x:auto}
      if(!rows.length){host.innerHTML='<p class="empty">You are all caught up. New JC activity will appear here.</p>';return;}
      host.innerHTML=rows.map(n=>{
        const when=n.createdAt?.toDate?n.createdAt.toDate().toLocaleString():'Recently';
-       const icon=n.type==='live_started'?'🔴':n.type==='follow'?'♧':n.type==='like'?'♥':n.type==='comment'?'▤':n.type==='message'?'✉':'♢';
+       const icon=n.type==='gift'?'🎁':n.type==='live_started'?'🔴':n.type==='follow'?'♧':n.type==='like'?'♥':n.type==='comment'?'▤':n.type==='message'?'✉':'♢';    
        const title=n.type==='live_started'?(n.hostName||n.fromName||n.displayName||'JC creator'):(n.fromName||n.displayName||'JC member');
        const body=n.type==='live_started'?(n.text||n.message||'Started a livestream. Tap to watch.'):(n.text||n.message||'Activity on your account');
        return `<button type="button" class="jc-v16-notice ${n.read?'':'is-unread'} ${n.type==='live_started'?'jc-live-started-notice':''}" data-jc-v16-notice="${esc(n.id)}" data-notice-type="${esc(n.type||'')}" data-room-name="${esc(n.roomName||'')}" data-host-name="${esc(n.hostName||n.fromName||'JC Creator')}" data-host-photo="${esc(n.hostPhoto||'')}"><span class="jc-v16-notice-icon">${icon}</span><span class="jc-v16-notice-copy"><strong>${esc(title)}</strong><span>${esc(body)}</span><small>${n.type==='live_started'?'LIVE · ':''}${esc(when)}</small></span></button>`;
