@@ -727,7 +727,7 @@ window.addEventListener("message",event=>{
   const status=document.getElementById("gift-send-status");
   const submit=document.getElementById("send-gift-submit");
   if(event.data.success){
-   if(status)status.textContent="Gift sent successfully! "+event.data.giftName+" was delivered to "+event.data.recipientHandle+". Creator earnings were credited.";
+if(status)status.textContent="Gift sent successfully! "+event.data.giftName+" was delivered to "+event.data.recipientHandle+". The member's 70% earnings were credited.";  
    if(submit){submit.textContent="Gift sent";submit.disabled=true;}
    if(Number.isFinite(Number(event.data.coinBalance))){
     document.querySelector("#wallet .coins").textContent="🟡 "+Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
