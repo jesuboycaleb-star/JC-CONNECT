@@ -7267,7 +7267,6 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     const toggleItems=['Security alert','Save login Info','Browsing Setting','Private account','Comment','Mention','Direct messages','Reuse of content','Display profile when sharing link','Download','Following list','Liked video','Viewer','Inbox & messaging','Activity Center','Accessibility','Data Saver'];
     const selectItems=['Playback','Display','Wallpaper','Language','Country','Contact and location'];
     let body='';
-    if(item==='Appearance'){
     if(item==='Notification Settings'){
   const notifyKeys=[
     ['likes','Likes on my posts'],
@@ -7297,10 +7296,10 @@ $('exploreSearch')?.addEventListener('input',e=>{const term=e.target.value.trim(
     '<button type="button" class="jc-setting-primary" id="jcEnablePushButton">Enable device notifications</button>'+
     '<p id="jcPushStatus" class="jc-setting-status" role="status">Not enabled on this device.</p>'+
     '</div>';
-
-      const theme=localStorage.getItem('jcTheme')||'light';
-      const accent=localStorage.getItem('jcAccent')||'blue';
-      body='<div class="jc-setting-card"><h3>App theme</h3><p>Choose how JC CONNECT looks on this device.</p>'+[['light','☀️ Light Mode'],['dark','🌙 Dark Mode'],['system','📱 System Default']].map(([v,l])=>'<label class="jc-setting-control"><input type="radio" name="jcThemeChoice" value="'+v+'" '+(theme===v?'checked':'')+'> '+l+'</label>').join('')+'<h3 style="margin-top:20px">Accent colour</h3><p>Choose the colour used for buttons, active tabs and highlights.</p><div class="jc-accent-choices">'+[['blue','#326cf4','Ocean Blue'],['purple','#8b5cf6','Royal Purple'],['teal','#0f9d91','Teal'],['rose','#e54878','Rose'],['emerald','#159b62','Emerald'],['orange','#e87924','Sunset Orange']].map(([k,c,l])=>'<label class="jc-accent-choice"><input type="radio" name="jcAccentChoice" value="'+k+'" '+(accent===k?'checked':'')+'><span class="jc-accent-swatch" style="--swatch:'+c+'"></span><b>'+l+'</b></label>').join('')+'</div><button type="button" class="jc-setting-primary" id="jcSaveAppearance">Save appearance</button><p id="jcAppearanceStatus" class="jc-setting-status" aria-live="polite"></p></div>';
+}else if(item==='Appearance'){
+  const theme=localStorage.getItem('jcTheme')||'light';
+  const accent=localStorage.getItem('jcAccent')||'blue';
+  body='<div class="jc-setting-card"><h3>App theme</h3><p>Choose how JC CONNECT looks on this device.</p>'+[['light','☀️ Light Mode'],['dark','🌙 Dark Mode'],['system','📱 System Default']].map(([v,l])=>'<label class="jc-setting-control"><input type="radio" name="jcThemeChoice" value="'+v+'" '+(theme===v?'checked':'')+'> '+l+'</label>').join('')+'<h3 style="margin-top:20px">Accent colour</h3><p>Choose the colour used for buttons, active tabs and highlights.</p><div class="jc-accent-choices">'+[['blue','#326cf4','Ocean Blue'],['purple','#8b5cf6','Royal Purple'],['teal','#0f9d91','Teal'],['rose','#e54878','Rose'],['emerald','#159b62','Emerald'],['orange','#e87924','Sunset Orange']].map(([k,c,l])=>'<label class="jc-accent-choice"><input type="radio" name="jcAccentChoice" value="'+k+'" '+(accent===k?'checked':'')+'><span class="jc-accent-swatch" style="--swatch:'+c+'"></span><b>'+l+'</b></label>').join('')+'</div><button type="button" class="jc-setting-primary" id="jcSaveAppearance">Save appearance</button><p id="jcAppearanceStatus" class="jc-setting-status" aria-live="polite"></p></div>';
     }else if(item==='Account Information'){
       body='<div class="jc-setting-card"><p><b>Display name</b><br>'+safe(user?.displayName||'Not signed in')+'</p><p><b>Email</b><br>'+safe(user?.email||'Unavailable')+'</p><p><b>Sign-in method</b><br>Email and password</p><p><b>Account ID</b><br><small>'+safe(user?.uid||'Unavailable')+'</small></p></div>';
     }else if(item==='Password'){
