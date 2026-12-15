@@ -723,6 +723,8 @@ window.addEventListener("message",event=>{
     option.textContent=name;
     bankSelect.appendChild(option);
    });
+   const search=document.getElementById("withdraw-bank-search");
+if(search) search.dispatchEvent(new Event("input"));
    if(!banks.length){
     bankSelect.innerHTML='<option value="">Bank list unavailable — reload and try again</option>';
     const status=document.getElementById("withdraw-bank-status");
