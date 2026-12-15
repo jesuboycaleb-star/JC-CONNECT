@@ -8404,39 +8404,25 @@ $('musicPost')?.addEventListener('click',()=>{
 }
 
 function attachLocalHostTile(track){
-    const user=window.jcFirebase?.auth?.currentUser;
-    const identity=user?.uid||'jc-host';
-    const key=guestTileKey(identity);
-    const grid=ensureGuestGrid();
+  const video = $('jcLiveFullVideo');
+  if (!video || !track) return null;
 
-    let tile=lkGuestTileNodes.get(key);
+  const oldTile = video.closest('.jc-live-host-video-tile');
 
-    if(!tile){
-      tile=document.createElement('div');
-      tile.className='jc-live-guest-video-tile jc-live-host-video-tile';
-      tile.dataset.identity=key;
+  if (video.parentElement !== stage) {
+    stage.insertBefore(video, stage.firstChild);
+  }
 
-      const label=document.createElement('span');
-      label.className='jc-live-guest-name';
-      label.textContent=user?.displayName||'Live Host';
+  if (oldTile) oldTile.remove();
 
-      tile.appendChild(label);
-      grid.appendChild(tile);
-      lkGuestTileNodes.set(key,tile);
-    }
+  video.autoplay = true;
+  video.playsInline = true;
+  video.muted = true;
+  video.style.cssText =
+    'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#080b17;display:block;z-index:1;';
 
-    const video=$('jcLiveFullVideo');
-
-    if(video){
-      video.autoplay=true;
-      video.playsInline=true;
-      video.muted=true;
-      video.style.cssText='width:100%;height:100%;object-fit:cover;background:#111';
-      tile.insertBefore(video,tile.firstChild);
-      track.attach(video);
-    }
-
-    return video;
+  track.attach(video);
+  return video;
 }
   function removeGuestTile(participant){const key=guestTileKey(participant?.identity||participant?.sid||'guest');const tile=lkGuestTileNodes.get(key);if(tile){tile.querySelectorAll('video,audio').forEach(x=>{try{x.srcObject=null;x.remove();}catch(_){}});tile.remove();lkGuestTileNodes.delete(key);}}
   async function toggleLiveMicrophone(){
