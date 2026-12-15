@@ -92,7 +92,7 @@ module.exports = async function handler(req, res) {
     if (session.status === 'ended') {
       return reply(res, 200, { success: true, alreadyEnded: true, roomName });
     }
-    if (!['starting', 'live'].includes(session.status)) {
+    if (!['starting', 'live', 'reconnecting'].includes(session.status)) {
       return reply(res, 409, { success: false, error: 'This livestream is not in an endable state.' });
     }
 
