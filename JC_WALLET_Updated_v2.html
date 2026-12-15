@@ -730,7 +730,7 @@ window.addEventListener("message",event=>{
    if(status)status.textContent="Gift sent successfully! "+event.data.giftName+" was delivered to "+event.data.recipientHandle+". Creator earnings were credited.";
    if(submit){submit.textContent="Gift sent";submit.disabled=true;}
    if(Number.isFinite(Number(event.data.coinBalance))){
-    document.querySelector("#wallet .coins").textContent="🟡 "+Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";document.getElementById("coin-tile").textContent=Number(event.data.coinBalance).toLocaleString("en-NG")+" Coins";
+    document.querySelector("#wallet .coins").textContent="🟡 "+Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
     document.getElementById("coin-tile").textContent=Number(event.data.coinBalance).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})+" Coins";
    }
    requestCreatorGiftHistory();
