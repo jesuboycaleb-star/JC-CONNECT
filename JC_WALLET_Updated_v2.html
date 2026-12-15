@@ -132,7 +132,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,5
  <div class="section-title"><div><h1>Gift Store</h1><div class="muted">Explore 70 JC gifts</div></div></div>
  <div class="tabs" id="gift-tabs"></div>
  <div class="gift-grid" id="gift-grid"></div>
- <div class="notice">Choose a gift, enter the creator’s JC CONNECT username, and confirm. Coins are deducted only after JC CONNECT verifies the transaction.</div>
+ <div class="notice">Choose a gift, enter the member’s JC CONNECT username”, and confirm. Coins are deducted only after JC CONNECT verifies the transaction.</div>
 </section>
 
 <section id="history" class="view">
@@ -459,12 +459,12 @@ document.addEventListener("click",event=>{
   openModal("Send "+gift[0],`
    <div style="text-align:center;font-size:42px">${gift[1]}</div>
    <p class="muted" style="text-align:center">${gift[0]} · ${gift[2].toLocaleString()} JC Coins</p>
-   <p class="muted">Enter the creator's JC CONNECT username. Check it carefully before confirming.</p>
+   <p class="muted">Enter the member’s JC CONNECT username”. Check it carefully before confirming.</p>
    <form id="send-gift-form">
-    <label class="form-field">Creator username
-     <input name="recipientHandle" type="text" maxlength="40" placeholder="@creator_username" autocomplete="off" required>
+    <label class="form-field">Member username
+     <input name="recipientHandle" type="text" maxlength="40" placeholder="@member_username" autocomplete="off" required>
     </label>
-    <div class="rowcard"><strong>Creator share: 70%</strong><p>At Nigeria launch pricing, the creator receives 70% of the gift's ₦ value. JC CONNECT retains 30%.</p></div>
+    <div class="rowcard"><strong>Recipient share: 70%</strong><p>At Nigeria launch pricing, the member receives 70% of the gift's ₦ value. JC CONNECT retains 30%.</p></div>
     <div id="gift-send-status" class="notice">Coins are deducted only after the server confirms the gift.</div>
     <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Cancel</button><button type="submit" class="primary" id="send-gift-submit">Confirm gift</button></div>
    </form>
