@@ -16294,7 +16294,16 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
   box-shadow:0 0 30px #8a54ff,0 0 65px #37caff;
   animation:jcGiftOrbit 5s linear infinite;
 }
-
+  
+.jc-live-gift-burst[data-gift-effect="beads"]::before{
+  border:5px dotted #e85b69;
+  box-shadow:
+    0 0 18px #ff526d,
+    0 0 35px #d99b45,
+    inset 0 0 18px #ff526d88;
+  animation:jcGiftBeads 2s ease-in-out infinite;
+}
+  
 .jc-live-gift-burst[data-gift-effect="agbada"]::before,
 .jc-live-gift-burst[data-gift-effect="royal"]::before,
 .jc-live-gift-burst[data-gift-effect="wear"]::before{
@@ -16349,6 +16358,18 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
   0%,100%{transform:translate(-50%,-50%) scale(.8);opacity:.45}
   50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
 }
+  
+@keyframes jcGiftBeads{
+  0%,100%{
+    transform:translate(-50%,-50%) rotate(-12deg) scale(.75);
+    opacity:.55;
+  }
+  50%{
+    transform:translate(-50%,-50%) rotate(12deg) scale(1.2);
+    opacity:1;
+  }
+  }
+  
 
 @keyframes jcGiftMusic{
   from{transform:translate(-50%,-50%) scale(.75) rotate(-8deg)}
