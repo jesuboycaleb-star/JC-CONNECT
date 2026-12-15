@@ -4997,9 +4997,17 @@ async function jcCreateNotification(uid, data) {
     const prefKey={like:'likes',comment:'comments',follow:'follows',message:'messages'}[data.type];
     if(prefKey && prefs && prefs[prefKey]===false) return;
     const noticeRef=await fb.addDoc(fb.collection(fb.db,'User',uid,'notifications'), { ...data, read:false, createdAt:fb.serverTimestamp() });
-    // Push is a secondary delivery path; the in-app notification remains saved if push is unavailable.
-    if(window.jcSendPushNotification) window.jcSendPushNotification(uid,noticeRef.id).catch(e=>console.warn('Push delivery skipped:',e));
-  } catch(error){ console.warn('Notification write failed:',error); }
+    // Send phone push and wait for the actual server response.
+if(window.jcSendPushNotification){
+  try {
+    const pushResult=await window.jcSendPushNotification(uid,noticeRef.id);
+    console.info('JC push delivery result:',pushResult);
+  } catch(pushError) {
+    console.warn('JC push delivery failed:',pushError.message||pushError);
+  }
+} else {
+  console.warn('JC push sender is not available on this page.');
+ } catch(error){ console.warn('Notification write failed:',error); }
 }
 async function jcSaveSettingGroup(section, values) {
   const fb=window.jcFirebase,user=jcCurrentUser(); if(!user) throw new Error('Sign in first.');
