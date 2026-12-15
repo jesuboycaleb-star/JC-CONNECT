@@ -8874,8 +8874,12 @@ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
         if (change.type !== 'added') return;
         const data = change.doc.data() || {};
         const gift = jcWalletGifts.find(item => item.name === data.giftName) || { name: data.giftName || 'Gift', emoji: data.emoji || '🎁', coins: Number(data.coins || 0) };
-        showJCLiveGiftBurst(gift, data.senderName || 'A JC member');
-      });
+        showJCLiveGiftBurst(
+  gift,
+  data.senderName || 'A JC member',
+  data.recipientUid || '',
+  data.recipientName || 'JC Creator'
+);
     }, error => { console.warn('JC LIVE gift display listener:', error); addStatus('Live gift effects are temporarily unavailable.'); });
   }
 
