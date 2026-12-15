@@ -8516,7 +8516,10 @@ function attachLocalHostTile(track){
         throw new Error(detail);
       }
       const videoPub = [...lkRoom.localParticipant.videoTrackPublications.values()].find(p => p.track);
-      if (role === 'host' && videoPub?.track) videoPub.track.attach($('jcLiveFullVideo'));
+      if (role === 'host' && videoPub?.track) {
+  stage.classList.add('jc-live-balanced-grid');
+  attachLocalHostTile(videoPub.track);
+}
       if (role === 'guest' && videoPub?.track) attachGuestTile(videoPub.track,{identity:window.jcFirebase.auth.currentUser?.uid,name:window.jcFirebase.auth.currentUser?.displayName||'You'});
       if ($('jcLiveFullVideo')) $('jcLiveFullVideo').muted = true;
       const flipButton = $('jcLiveFlipCamera'); if (flipButton) flipButton.hidden = false;
