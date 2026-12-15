@@ -231,8 +231,50 @@ module.exports = async function handler(req, res) {
     const uid = await authenticate(idToken);
     const config = uid === OWNER_UID ? OWNER : CREATOR;
     const secret = process.env.PAYSTACK_SECRET_KEY || "";
+        const action = String(req.body?.action || "");
+
+    if (!secret) {
+      return send(res, 503, { success:false, error:"Paystack secret key is missing." });
+    }
+
+    if (action === "banks") {
+      const banks = [];
+      for (let page = 1; page <= 20; page++) {
+        const url = new URL("https://api.paystack.co/bank");
+        url.searchParams.set("country", "nigeria");
+        url.searchParams.set("currency", "NGN");
+        url.searchParams.set("perPage", "100");
+        url.searchParams.set("page", String(page));
+
+        const response = await fetch(url.toString(), {
+          headers: { Authorization: "Bearer " + secret }
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.status) {
+          return send(res, 502, {
+            success:false,
+            error:data.message || "Could not load Nigerian banks."
+          });
+        }
+
+        const batch = Array.isArray(data.data) ? data.data : [];
+        banks.push(...batch
+          .filter(bank => bank.code && bank.name && bank.active !== false)
+          .map(bank => ({ name:String(bank.name), code:String(bank.code) }))
+        );
+
+        if (batch.length < 100) break;
+      }
+
+      return send(res, 200, { success:true, banks });
+    }
+
     if (!secret.startsWith("sk_live_")) {
-      return send(res, 503, { success: false, error: "Live withdrawals require the Paystack Live Secret Key in the deployment environment." });
+      return send(res, 503, {
+        success:false,
+        error:"Live withdrawals require the Paystack Live Secret Key."
+      });
     }
 
     const action = String(req.body?.action || "");
