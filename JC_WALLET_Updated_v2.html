@@ -1084,6 +1084,39 @@ document.querySelectorAll('[data-creator-open="history"],[data-creator-open="gif
   document.getElementById("creator-modal-refresh").onclick=()=>{closeModal();requestCreatorGiftHistory();};
  });
 });
+window.addEventListener("message",event=>{
+ if(
+  event.origin!=="https://jc-connect.pages.dev"||
+  event.source!==window.parent||
+  !event.data
+ )return;
+
+ const data=event.data;
+ const form=document.getElementById("notify-form");
+ const status=document.getElementById("notify-status");
+ if(!form||!status)return;
+
+ const names=["funding","gifts","withdrawals","security","promotions"];
+ const saveButton=form.querySelector('[type="submit"]');
+
+ if(data.type==="JC_WALLET_NOTIFICATION_PREFERENCES"){
+  const saved=data.preferences||{};
+  names.forEach(name=>{
+   form.elements[name].checked=saved[name]===true;
+  });
+  status.textContent="Your saved preferences are loaded.";
+ }
+
+ if(data.type==="JC_WALLET_NOTIFICATION_PREFERENCES_SAVED"){
+  status.textContent="Your preferences have been saved to your JC CONNECT account.";
+  if(saveButton)saveButton.disabled=false;
+ }
+
+ if(data.type==="JC_WALLET_NOTIFICATION_PREFERENCES_ERROR"){
+  status.textContent="Could not save preferences. Please try again.";
+  if(saveButton)saveButton.disabled=false;
+ }
+});
 
 initCountrySelector();
 renderGiftTabs();
