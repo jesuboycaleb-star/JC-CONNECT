@@ -9031,12 +9031,17 @@ const jcWalletGiftCategories = [
   ...new Set(jcWalletGifts.map(g => g.category))
 ];
   
-function showJCLiveGiftBurst(gift, senderName) {
+function showJCLiveGiftBurst(gift, senderName, recipientUid, recipientName) {
   if (!stage || !gift) return;
 
   if (!showJCLiveGiftBurst.queue) showJCLiveGiftBurst.queue = [];
   if (showJCLiveGiftBurst.busy) {
-    showJCLiveGiftBurst.queue.push({ gift, senderName });
+    showJCLiveGiftBurst.queue.push({
+  gift,
+  senderName,
+  recipientUid,
+  recipientName
+});
     return;
   }
   showJCLiveGiftBurst.busy = true;
@@ -9470,7 +9475,14 @@ function showJCLiveGiftBurst(gift, senderName) {
     burst.remove();
     showJCLiveGiftBurst.busy = false;
     const next = showJCLiveGiftBurst.queue.shift();
-    if (next) showJCLiveGiftBurst(next.gift,next.senderName);
+    if (next) {
+  showJCLiveGiftBurst(
+    next.gift,
+    next.senderName,
+    next.recipientUid,
+    next.recipientName
+  );
+}
   },duration);
 }
   function showGiftNotConnected() {
