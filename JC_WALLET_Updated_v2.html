@@ -958,20 +958,35 @@ document.querySelectorAll("[data-setting]").forEach(button=>{
   }
 
   else if(setting==="notifications"){
-   openModal("Notification preferences",`
-    <p class="muted">Choose wallet alerts for this session.</p>
-    <form id="notify-form">
-     ${[["funding","Funding confirmations"],["gifts","Gifts sent and received"],["withdrawals","Withdrawal updates"],["security","Security and sign-in alerts"],["promotions","JC WALLET news and offers"]].map(([n,t])=>`<label class="switch-row">${t}<input type="checkbox" name="${n}" ${n==="security"?"checked":""}></label>`).join("")}
-     <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Close</button><button type="submit" class="primary">Save choices</button></div>
-    </form>
-   `);
-   document.getElementById("notify-form").addEventListener("submit",event=>{
-    event.preventDefault();
-    alert("Notification choices selected for this session. Persistent notifications are not connected yet.");
-    closeModal();
-   });
-  }
+ openModal("Notification preferences",`
+  <p class="muted" id="notify-status">Loading your saved preferences…</p>
+  <form id="notify-form">
+   ${[["funding","Funding confirmations"],["gifts","Gifts sent and received"],["withdrawals","Withdrawal updates"],["security","Security and sign-in alerts"],["promotions","JC WALLET news and offers"]].map(([n,t])=>`<label class="switch-row">${t}<input type="checkbox" name="${n}"></label>`).join("")}
+   <div class="form-actions"><button type="button" class="secondary" id="cancel-form">Close</button><button type="submit" class="primary">Save preferences</button></div>
+  </form>
+ `);
 
+ const form=document.getElementById("notify-form");
+ const status=document.getElementById("notify-status");
+
+ window.parent.postMessage({
+  type:"JC_WALLET_LOAD_NOTIFICATION_PREFERENCES"
+ },"https://jc-connect.pages.dev");
+
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const preferences={};
+  ["funding","gifts","withdrawals","security","promotions"].forEach(name=>{
+   preferences[name]=form.elements[name].checked;
+  });
+  status.textContent="Saving your preferences…";
+  form.querySelector('[type="submit"]').disabled=true;
+  window.parent.postMessage({
+   type:"JC_WALLET_SAVE_NOTIFICATION_PREFERENCES",
+   preferences
+  },"https://jc-connect.pages.dev");
+ });
+}
   else if(setting==="security"){
    openModal("Security & account protection",`
     <div class="legal-copy">
