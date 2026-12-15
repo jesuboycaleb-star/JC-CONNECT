@@ -272,11 +272,10 @@ module.exports = async function handler(req, res) {
           {
             update: {
               name: walletResourceName,
-              fields: {
-                               coinBalance: Number.isInteger(newBalance)
+                            fields: {
+                coinBalance: Number.isInteger(newBalance)
                   ? { integerValue: String(newBalance) }
                   : { doubleValue: newBalance },
-                },
                 updatedAt: {
                   timestampValue: now
                 }
