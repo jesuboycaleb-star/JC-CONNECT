@@ -558,9 +558,10 @@ document.querySelectorAll("[data-action]").forEach(button=>{
    document.getElementById("fund-form").addEventListener("submit",event=>{
     event.preventDefault();
     const amount=Number(amountInput.value);
-    if(!Number.isSafeInteger(amount)||amount<15||amount>5000000||amount%15!==0){
-     alert("Enter a whole naira amount that is a multiple of ₦15. Minimum funding is ₦15.");
-     return;
+    if(!Number.isSafeInteger(amount)||amount<100||amount>5000000){
+ alert("Enter any whole-naira deposit amount from ₦100 up to ₦5,000,000.");
+ return;
+}
     }
     submit.disabled=true;
     submit.textContent="Connecting securely…";
