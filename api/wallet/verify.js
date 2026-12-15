@@ -182,14 +182,14 @@ module.exports = async function handler(req, res) {
       payment.currency !== "NGN" ||
       metadata.uid !== uid ||
       metadata.product !== "JC WALLET" ||
-      !Number.isSafeInteger(coins) ||
-      coins < 1 ||
+      !Number.isFinite(coins) ||
+      coins < 0.01 ||
+      Math.round(coins * 100) !== coins * 100 ||
       !Number.isSafeInteger(nairaAmount) ||
-      nairaAmount < 15 ||
+      nairaAmount < 100 ||
       nairaAmount > 5000000 ||
-      coins * 15 !== nairaAmount ||
+      Math.round((nairaAmount / 15) * 100) / 100 !== coins ||
       payment.amount !== nairaAmount * 100
-    ) {
       return send(res, 400, {
         error: "Payment details could not be validated."
       });
@@ -251,13 +251,13 @@ module.exports = async function handler(req, res) {
     const wallet = await walletResponse.json();
     const oldBalance = fieldValue(wallet.fields?.coinBalance);
 
-    if (!Number.isSafeInteger(oldBalance) || oldBalance < 0) {
+       if (!Number.isFinite(oldBalance) || oldBalance < 0) {
       throw new Error("Wallet balance is invalid");
     }
 
-    const newBalance = oldBalance + coins;
+     const newBalance = Math.round((oldBalance + coins) * 100) / 100;
 
-    if (!Number.isSafeInteger(newBalance)) {
+    if (!Number.isFinite(newBalance)) {
       throw new Error("Wallet balance limit reached");
     }
 
@@ -301,9 +301,9 @@ module.exports = async function handler(req, res) {
                 amountKobo: {
                   integerValue: String(payment.amount)
                 },
-                coins: {
-                  integerValue: String(coins)
-                },
+                                coins: Number.isInteger(coins)
+                  ? { integerValue: String(coins) }
+                  : { doubleValue: coins },
                 createdAt: {
                   timestampValue: now
                 }
