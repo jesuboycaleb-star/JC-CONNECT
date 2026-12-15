@@ -11250,6 +11250,43 @@ send('JC_CONNECT_ACCOUNT',{
 
     try{
       const idToken=await user.getIdToken(true);
+            if(event.data.type==='JC_WALLET_LOAD_NOTIFICATION_PREFERENCES'){
+        const fb=window.jcFirebase;
+        const snap=await fb.getDoc(fb.doc(fb.db,'User',user.uid));
+        const saved=snap.exists()
+          ?(snap.data().walletNotificationPreferences||{})
+          :{};
+        send('JC_WALLET_NOTIFICATION_PREFERENCES',{
+          preferences:{
+            funding:saved.funding===true,
+            gifts:saved.gifts===true,
+            withdrawals:saved.withdrawals===true,
+            security:saved.security===true,
+            promotions:saved.promotions===true
+          }
+        });
+        return;
+      }
+
+      if(event.data.type==='JC_WALLET_SAVE_NOTIFICATION_PREFERENCES'){
+        const fb=window.jcFirebase;
+        const incoming=event.data.preferences||{};
+        const preferences={};
+        for(const key of ['funding','gifts','withdrawals','security','promotions']){
+          if(typeof incoming[key]!=='boolean')throw new Error('Invalid notification preference.');
+          preferences[key]=incoming[key];
+        }
+        await fb.setDoc(
+          fb.doc(fb.db,'User',user.uid),
+          {
+            walletNotificationPreferences:preferences,
+            walletNotificationPreferencesUpdatedAt:fb.serverTimestamp()
+          },
+          {merge:true}
+        );
+        send('JC_WALLET_NOTIFICATION_PREFERENCES_SAVED',{});
+        return;
+      }
 
       if(event.data.type==='JC_WALLET_START_PAYMENT'){
         const amount=Number(event.data.amount);
