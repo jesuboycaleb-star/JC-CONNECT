@@ -8621,6 +8621,81 @@ function attachLocalHostTile(track){
       }
     });
 }
+    async function watchLiveAudience(){
+    const box=$('jcLiveAudienceList');
+    const fb=window.jcFirebase;
+    if(!box||!fb||!lkRoom)return;
+
+    const room=lkRoom;
+    const currentUser=fb.auth.currentUser;
+
+    const participants=[...room.remoteParticipants.values()]
+      .filter(p=>{
+        if(p.identity===currentUser?.uid)return false;
+        try{
+          const meta=typeof p.metadata==='string'
+            ?JSON.parse(p.metadata||'{}'):(p.metadata||{});
+          return meta.role==='viewer';
+        }catch(e){
+          return false;
+        }
+      });
+
+    const rows=await Promise.all(participants.map(async p=>{
+      let data={};
+      try{
+        const snap=await fb.getDoc(fb.doc(fb.db,'User',p.identity));
+        if(snap.exists())data=snap.data()||{};
+      }catch(e){
+        console.warn('JC Live audience profile lookup failed:',e);
+      }
+
+      return {
+        id:p.identity,
+        displayName:data.displayName||data.profileName||
+          data.name||p.name||'JC Member',
+        username:data.username||data.handle||'',
+        photoURL:data.photoURL||data.profilePhoto||data.avatar||''
+      };
+    }));
+
+    if(room!==lkRoom||!box.isConnected)return;
+
+    box.innerHTML='';
+    if(!rows.length){
+      box.innerHTML='<small>No viewers are watching yet.</small>';
+      return;
+    }
+
+    rows.forEach(row=>{
+      const item=document.createElement('div');
+      item.className='jc-live-member-row';
+
+      const img=document.createElement('img');
+      const fallback=typeof avatarFallback==='function'
+        ?avatarFallback(row.displayName):'';
+      img.src=row.photoURL||fallback;
+      img.alt=row.displayName;
+      img.onerror=()=>{
+        img.onerror=null;
+        if(fallback)img.src=fallback;
+      };
+
+      const info=document.createElement('div');
+      info.className='info';
+
+      const name=document.createElement('strong');
+      name.textContent=row.displayName;
+
+      const handle=document.createElement('small');
+      handle.textContent=row.username
+        ?'@'+row.username.replace(/^@/,''):'Watching live';
+
+      info.append(name,handle);
+      item.append(img,info);
+      box.appendChild(item);
+    });
+  }
   function configureGuestStage(role){guestTools(role==='host'?'host':'guest');if(role==='host'&&lkRoomName){watchConnectedGuests();}}
 
   async function connectLive(roomName, role) {
