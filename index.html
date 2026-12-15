@@ -9337,7 +9337,15 @@ stage.appendChild(burst);
         ];
         break;
 
-      case "disco":
+            case "disco":
+        frames = [
+          {transform:move(0,-90,.2,-360),opacity:0},
+          {transform:move(0,0,1.5,360),opacity:1},
+          {transform:move(0,0,1.2,720),opacity:1},
+          {transform:move(0,100,.3,1080),opacity:0}
+        ];
+        break;
+
       case "orbit":
       case "cosmos":
       case "galaxy":
