@@ -8724,6 +8724,15 @@ lkRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => 
     if(sdk.RoomEvent.TrackMuted)lkRoom.on(sdk.RoomEvent.TrackMuted,(publication,participant)=>refreshGuestMicState(participant));
     if(sdk.RoomEvent.TrackUnmuted)lkRoom.on(sdk.RoomEvent.TrackUnmuted,(publication,participant)=>refreshGuestMicState(participant));
 lkRoom.on(sdk.RoomEvent.ParticipantConnected, participant => {
+ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
+  updateViewerCount();
+  removeGuestTile(participant);
+
+  if(lkRole==='host'){
+    setTimeout(watchConnectedGuests,250);
+    setTimeout(watchLiveAudience,350);
+  }
+}); 
   updateViewerCount();
   if(lkRole==='host'){
     addStatus((participant.name||'A member')+' joined the live.');
