@@ -9346,8 +9346,23 @@ stage.appendChild(burst);
         ];
         break;
 
-      case "orbit":
+            case "orbit":
+        frames = [
+          {transform:move(dx*.1,dy*.1,.2,-180),opacity:0},
+          {transform:move(dx,dy,1.5,180),opacity:1},
+          {transform:move(-dx,-dy,.3,540),opacity:0}
+        ];
+        break;
+
       case "cosmos":
+        frames = [
+          {transform:move(0,80,.1,-360),opacity:0},
+          {transform:move(-dx*.4,-dy*.3,1.5,180),opacity:1},
+          {transform:move(dx*.4,dy*.3,2.1,540),opacity:1},
+          {transform:move(0,-100,.2,900),opacity:0}
+        ];
+        break;
+
       case "galaxy":
         frames = [
           {transform:move(dx*.1,dy*.1,.2,-180),opacity:0},
