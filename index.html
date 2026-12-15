@@ -9270,6 +9270,7 @@ card.disabled = false;
       console.error('JC Live viewer error:', err);
       addStatus('Could not join this live: ' + (err?.message || err));
     }
+    }
   async function terminateLiveKitRoom(roomName,user){
     if(!roomName||!user)throw new Error('Missing livestream room or signed-in host.');
     const response=await fetch('https://jc-connect-pi.vercel.app/api/livekit-end-room',{
