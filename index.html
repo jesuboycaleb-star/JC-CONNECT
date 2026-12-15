@@ -8045,7 +8045,7 @@ $('musicPost')?.addEventListener('click',()=>{
 /* JC CONNECT LiveKit bridge — added without changing existing chat/call/media code. */
 (() => {
   const $ = id => document.getElementById(id);
-  const endpoint = window.JC_LIVEKIT_TOKEN_ENDPOINT || '/api/livekit-token';
+  const endpoint = window.JC_LIVEKIT_TOKEN_ENDPOINT || 'https://jc-connect-pi.vercel.app/api/livekit-token';
   let lkRoom = null, lkRole = null, lkRoomName = null, lkSessionUnsub = null, lkCommentUnsub = null, lkReactionUnsub = null, lkGiftUnsub = null, lkHeartbeatTimer = null, lkViewerSessionUnsub = null, lkEndCountdownTimer = null, lkPendingGuestInvite = null;
   let lkStopInProgress = false;
   let lkHostRecoveryUnsub = null, lkRecoveryCountdownTimer = null, lkRecoveryRoom = null, lkRecoveryDismissedRoom = null;
