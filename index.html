@@ -9156,17 +9156,45 @@ lkRoom.on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
 });
 
 
+
 lkRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
-  track.detach().forEach(el => el.remove());
-  if(participant && track.kind==='video') removeGuestTile(participant);
-  if(participant && track.kind==='audio'){
-    const tile=lkGuestTileNodes.get(guestTileKey(participant.identity||participant.sid));
-    const mic=tile?.querySelector('.jc-live-guest-mic-state');
-    if(mic)mic.textContent='🔇 Audio unavailable';
+  let metadata = {};
+
+  try {
+    metadata = typeof participant?.metadata === 'string'
+      ? JSON.parse(participant.metadata || '{}')
+      : (participant?.metadata || {});
+  } catch (_) {}
+
+  if (lkRole === 'viewer' && track.kind === 'video' && metadata.role === 'host') {
+    const video = $('jcLiveFullVideo');
+
+    if (video) {
+      track.detach(video);
+      video.pause();
+      video.srcObject = null;
+    }
+  } else {
+    track.detach().forEach(el => el.remove());
+
+    if (participant && track.kind === 'video') {
+      removeGuestTile(participant);
+    }
   }
-  if(lkRole==='host') setTimeout(watchConnectedGuests,250)
-    ;
+
+  if (participant && track.kind === 'audio') {
+    const tile = lkGuestTileNodes.get(
+      guestTileKey(participant.identity || participant.sid)
+    );
+    const mic = tile?.querySelector('.jc-live-guest-mic-state');
+    if (mic) mic.textContent = '🔇 Audio unavailable';
+  }
+
+  if (lkRole === 'host') {
+    setTimeout(watchConnectedGuests, 250);
+  }
 });
+
     const refreshGuestMicState = participant => { const tile=lkGuestTileNodes.get(guestTileKey(participant?.identity||participant?.sid));const mic=tile?.querySelector('.jc-live-guest-mic-state');if(!mic)return;const pub=[...(participant?.audioTrackPublications?.values?.()||[])].find(item=>item.source==='microphone');mic.textContent=pub?.isMuted?'🔇 Muted':pub?'🎙 Mic on':'🎙 Mic status unavailable'; };
     lkRoom.on(sdk.RoomEvent.ParticipantConnected, participant => {
   updateViewerCount();
