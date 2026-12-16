@@ -10,7 +10,7 @@ const OWNER = {
   kind: "owner",
   earningsField: "platformEarningsNaira",
   reservedField: "reservedPlatformEarningsNaira",
-  minimum: 600,
+  minimum: 200,
   prefix: "JCPO_",
   responseField: "availableOwnerEarningsNaira",
   reason: "JC CONNECT owner platform commission"
