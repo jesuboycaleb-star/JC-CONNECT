@@ -8861,12 +8861,83 @@ function attachLocalHostTile(track){
   track.attach(video);
   return video;
 }
-  function removeGuestTile(participant){
-    const key=guestTileKey(participant?.identity||participant?.sid||'guest');
-    const tile=lkGuestTileNodes.get(key);
-    if(tile){tile.querySelectorAll('video,audio').forEach(x=>{try{x.srcObject=null;x.remove();}catch(_){}});tile.remove();lkGuestTileNodes.delete(key);}
-    if(lkRole==='host'&&lkGuestTileNodes.size===0)stage.classList.remove('jc-live-balanced-grid');
+
+
+function removeGuestTile(participant) {
+  const key = guestTileKey(
+    participant?.identity || participant?.sid || 'guest'
+  );
+
+  const tile = lkGuestTileNodes.get(key);
+
+  if (tile) {
+    tile.querySelectorAll('video,audio').forEach(el => {
+      try {
+        el.srcObject = null;
+        el.remove();
+      } catch (_) {}
+    });
+
+    tile.remove();
+    lkGuestTileNodes.delete(key);
   }
+
+  if (lkGuestTileNodes.size === 0) {
+    stage.classList.remove('jc-live-balanced-grid');
+  }
+
+  if (lkRole === 'viewer') {
+    updateViewerLayout();
+  }
+}
+
+
+  const tile = lkGuestTileNodes.get(key);
+
+  if (tile) {
+    tile.querySelectorAll('video,audio').forEach(el => {
+      try {
+        el.srcObject = null;
+        el.remove();
+      } catch (_) {}
+    });
+
+    tile.remove();
+    lkGuestTileNodes.delete(key);
+  }
+
+  if (lkGuestTileNodes.size === 0) {
+    stage.classList.remove('jc-live-balanced-grid');
+  }
+
+  if (lkRole === 'viewer') {
+    updateViewerLayout();
+  }
+}
+
+  const tile = lkGuestTileNodes.get(key);
+
+  if (tile) {
+    tile.querySelectorAll('video,audio').forEach(el => {
+      try {
+        el.srcObject = null;
+        el.remove();
+      } catch (_) {}
+    });
+
+    tile.remove();
+    lkGuestTileNodes.delete(key);
+  }
+
+  if (lkGuestTileNodes.size === 0) {
+    stage.classList.remove('jc-live-balanced-grid');
+  }
+
+  if (lkRole === 'viewer') {
+    updateViewerLayout();
+  }
+}
+
   async function toggleLiveMicrophone(){
     if(!lkRoom||(lkRole!=='host'&&lkRole!=='guest'))return;
     const button=$('jcLiveMicToggle');if(button)button.disabled=true;
