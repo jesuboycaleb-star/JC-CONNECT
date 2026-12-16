@@ -8863,57 +8863,11 @@ function attachLocalHostTile(track){
 }
 
 
+
 function removeGuestTile(participant) {
   const key = guestTileKey(
     participant?.identity || participant?.sid || 'guest'
   );
-
-  const tile = lkGuestTileNodes.get(key);
-
-  if (tile) {
-    tile.querySelectorAll('video,audio').forEach(el => {
-      try {
-        el.srcObject = null;
-        el.remove();
-      } catch (_) {}
-    });
-
-    tile.remove();
-    lkGuestTileNodes.delete(key);
-  }
-
-  if (lkGuestTileNodes.size === 0) {
-    stage.classList.remove('jc-live-balanced-grid');
-  }
-
-  if (lkRole === 'viewer') {
-    updateViewerLayout();
-  }
-}
-
-
-  const tile = lkGuestTileNodes.get(key);
-
-  if (tile) {
-    tile.querySelectorAll('video,audio').forEach(el => {
-      try {
-        el.srcObject = null;
-        el.remove();
-      } catch (_) {}
-    });
-
-    tile.remove();
-    lkGuestTileNodes.delete(key);
-  }
-
-  if (lkGuestTileNodes.size === 0) {
-    stage.classList.remove('jc-live-balanced-grid');
-  }
-
-  if (lkRole === 'viewer') {
-    updateViewerLayout();
-  }
-}
 
   const tile = lkGuestTileNodes.get(key);
 
