@@ -651,7 +651,7 @@ document.querySelectorAll("[data-action]").forEach(button=>{
   }
 
   if(action==="withdraw"){
-   const minimum=walletIsOwner?600:10000;
+   const minimum=walletIsOwner?200:10000;
    const available=walletIsOwner?ownerEarningsNaira:creatorEarningsNaira;
    verifiedWithdrawalBank=null;
    openModal(walletIsOwner?"JC CONNECT owner withdrawal":"Creator earnings withdrawal",`
@@ -1091,7 +1091,7 @@ document.querySelectorAll("[data-setting]").forEach(button=>{
      <h4>2. Wallet coins and value</h4><p>For the Nigeria launch, 1 JC Coin is priced at ₦15. Other countries are coming soon. The applicable price must be shown before a purchase.</p>
      <h4>3. Funding and payments</h4><p>Funding uses Paystack checkout in LIVE MODE. Coins are credited only after the JC CONNECT server verifies the payment directly with the payment provider. A screenshot or browser message is not proof of payment.</p>
      <h4>4. Gifts and creator earnings</h4><p>After a gift is securely confirmed, 70% is allocated to the creator and 30% to JC CONNECT. Creator earnings are separate from spendable JC Coins.</p>
-     <h4>5. Withdrawals</h4><p>Creators may request withdrawal of confirmed available creator earnings at a minimum of ₦10,000 to a bank account verified by the service. The JC CONNECT owner may request withdrawal of available platform commission at a minimum of ₦600. Ordinary members cannot withdraw their spendable coin balance. All requests are subject to server-side balance checks, reservation, transfer processing and status checks. A submitted request is not proof of a completed bank transfer.</p>
+     <h4>5. Withdrawals</h4><p>Creators may request withdrawal of confirmed available creator earnings at a minimum of ₦10,000 to a bank account verified by the service. The JC CONNECT owner may request withdrawal of available platform commission at a minimum of ₦200. Ordinary members cannot withdraw their spendable coin balance. All requests are subject to server-side balance checks, reservation, transfer processing and status checks. A submitted request is not proof of a completed bank transfer.</p>
      <h4>6. Account security</h4><p>Users are responsible for protecting their sign-in credentials and reporting suspected unauthorised access.</p>
      <h4>7. Privacy</h4><p>Wallet information may include account identifiers, transaction records, gift activity, bank details and security logs. This information must be protected and used only for legitimate service operations.</p>
      <h4>8. Data sharing</h4><p>Relevant information may be shared with payment providers and service providers only where needed to deliver the service, prevent fraud or comply with law.</p>
