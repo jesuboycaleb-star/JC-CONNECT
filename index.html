@@ -10090,8 +10090,22 @@ throw new Error(result.error || result.message || 'Gift could not be sent.');
 }
 
 note.textContent = '🎉 ' + gift.name + ' sent successfully!';
-addStatus('🎁 ' + (user.displayName || 'A member') + ' sent ' + gift.name + '!');
-if (result.coinBalance !== undefined) note.textContent += ' · Balance: ' + Number(result.coinBalance).toLocaleString() + ' JC Coins';
+
+const displayedGiftIds = window.jcLiveDisplayedGiftIds ||
+  (window.jcLiveDisplayedGiftIds = new Set());
+
+if (result.giftId && !displayedGiftIds.has(result.giftId)) {
+  displayedGiftIds.add(result.giftId);
+
+  showJCLiveGiftBurst(
+    gift,
+    user.displayName || 'A JC Member',
+    '',
+    result.hostName || 'JC Creator'
+  );
+}
+
+addStatus('🎁 ' + (user.displayName || 'A member') + ' sent ' + gift.name + '!');if (result.coinBalance !== undefined) note.textContent += ' · Balance: ' + Number(result.coinBalance).toLocaleString() + ' JC Coins';
 
 } catch (error) {
 note.textContent = 'Gift failed: ' + error.message;
