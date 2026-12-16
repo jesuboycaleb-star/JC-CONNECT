@@ -10914,6 +10914,7 @@ card.disabled = false;
   const modalRoot=$('modalContent');
   const rowsId='jcPublicFollowRows';
   modal(profileName+' · '+title,`<div class="jc-follow-list" id="${rowsId}"><p class="empty">Loading ${title.toLowerCase()}…</p></div>`,'Close',()=>{});
+  $('modal').style.zIndex='12010';
   $('submitModal').style.display='none';
   const host=$(rowsId);if(!host)return;
   try{
