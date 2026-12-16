@@ -9201,33 +9201,79 @@ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
     stage.appendChild(heart);
     setTimeout(() => heart.remove(), 1500);
   }
+  
   function watchLiveGifts(roomName) {
-    if (lkGiftUnsub) { lkGiftUnsub(); lkGiftUnsub = null; }
+    if (lkGiftUnsub) {
+      lkGiftUnsub();
+      lkGiftUnsub = null;
+    }
+
     const fb = window.jcFirebase;
     if (!fb || !roomName) return;
-    let first = true;
+
+    if (!window.jcLiveDisplayedGiftIds) {
+      window.jcLiveDisplayedGiftIds = new Set();
+    }
+
+    function displayGiftEvent(data, eventId) {
+      if (!data || !eventId) return;
+
+      const displayed = window.jcLiveDisplayedGiftIds;
+      if (displayed.has(eventId)) return;
+
+      displayed.add(eventId);
+
+      const gift = jcWalletGifts.find(
+        item => item.name === data.giftName
+      ) || {
+        name: data.giftName || 'Gift',
+        emoji: data.emoji || '🎁',
+        coins: Number(data.coins || 0)
+      };
+
+      showJCLiveGiftBurst(
+        gift,
+        data.senderName || 'A JC member',
+        data.recipientUid || '',
+        data.recipientName || 'JC Creator'
+      );
+    }
+
     const giftsQuery = fb.query(
       fb.collection(fb.db, 'liveSessions', roomName, 'gifts'),
-      fb.orderBy('createdAt', 'desc'), fb.limit(25)
+      fb.orderBy('createdAt', 'desc'),
+      fb.limit(25)
     );
+
+    let first = true;
+
     lkGiftUnsub = fb.onSnapshot(giftsQuery, snap => {
-      if (first) { first = false; return; }
       snap.docChanges().forEach(change => {
         if (change.type !== 'added') return;
+
         const data = change.doc.data() || {};
-        const gift = jcWalletGifts.find(item => item.name === data.giftName) || { name: data.giftName || 'Gift', emoji: data.emoji || '🎁', coins: Number(data.coins || 0) };
-        showJCLiveGiftBurst(
-          gift,
-          data.senderName || 'A JC member',
-          data.recipientUid || '',
-          data.recipientName || 'JC Creator'
-        );
+        const eventId = data.giftId || change.doc.id;
+
+        if (first) {
+          const createdAt = data.createdAt;
+          const giftTime = createdAt && typeof createdAt.toMillis === 'function'
+            ? createdAt.toMillis()
+            : 0;
+
+          // Show only recent gifts when someone joins or reconnects.
+          if (!giftTime || Date.now() - giftTime > 120000) return;
+        }
+
+        displayGiftEvent(data, eventId);
       });
+
+      first = false;
     }, error => {
       console.warn('JC LIVE gift display listener:', error);
       addStatus('Live gift effects are temporarily unavailable.');
     });
   }
+
 
   function watchReactions(roomName) {
     const fb = window.jcFirebase;
