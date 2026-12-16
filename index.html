@@ -3832,27 +3832,100 @@ function jcRenderVideoViewer(){
 }
 
 
+
 async function jcOpenMemberProfile(uid){
   const current=jcCurrentUser(),fb=window.jcFirebase;
   if(!uid||!fb||!current)return;
   if(uid===current.uid){nav('profilePage');return;}
   try{
     const snap=await fb.getDoc(fb.doc(fb.db,'User',uid));
-    if(!snap.exists()){alert('This JC CONNECT member profile is not available.');return;}
-    const data=snap.data(),name=data.displayName||'JC Member',handle=data.handle||'@member';
-    const photo=jcMemberAvatar(data),bio=data.bio||'';
+    if(!snap.exists()){
+      alert('This JC CONNECT member profile is not available.');
+      return;
+    }
+
+    const data=snap.data();
+    const name=data.displayName||'JC Member';
+    const handle=data.handle||'@member';
+    const photo=jcMemberAvatar(data);
+    const bio=data.bio||'';
+
     const memberPosts=posts.filter(p=>p.userId===uid);
+
+    // Count actual likes on every post belonging to this member.
+    const allMemberPosts=await fb.getDocs(
+      fb.query(
+        fb.collection(fb.db,'post'),
+        fb.where('userId','==',uid)
+      )
+    );
+
+    const likeCounts=await Promise.all(
+      allMemberPosts.docs.map(async d=>{
+        const likes=await fb.getDocs(
+          fb.collection(fb.db,'post',d.id,'likes')
+        );
+        return likes.size;
+      })
+    );
+
+    const memberLikes=likeCounts.reduce((total,count)=>total+count,0);
+
     const followRef=fb.doc(fb.db,'User',current.uid,'following',uid);
     const following=(await fb.getDoc(followRef)).exists();
-    const postHtml=memberPosts.slice(0,6).map(p=>`<div class="jc-member-post">${p.img?(p.mediaType==='video'?'<span>▶ Video</span>':`<img src="${escapeHtml(p.img)}" alt="">`):''}<p>${escapeHtml(p.text||'')}</p></div>`).join('');
-    modal(name,`<div class="jc-member-profile"><img class="jc-member-avatar" src="${escapeHtml(photo)}" alt=""><strong>${escapeHtml(name)}</strong><small>${escapeHtml(handle)}</small><p>${escapeHtml(bio)}</p><div class="jc-member-stats"><span><b>${memberPosts.length}</b> Posts</span></div><button type="button" class="primary" id="jcMemberFollow">${following?'Following · Unfollow':'Follow'}</button><h3>Posts</h3><div class="jc-member-posts">${postHtml||'<p class="empty">No public posts yet.</p>'}</div></div>`,'Close',()=>{});
+
+    const postHtml=memberPosts.slice(0,6).map(p=>
+      `<div class="jc-member-post">${
+        p.img
+          ? (p.mediaType==='video'
+              ? '<span>▶ Video</span>'
+              : `<img src="${escapeHtml(p.img)}" alt="">`)
+          : ''
+      }<p>${escapeHtml(p.text||'')}</p></div>`
+    ).join('');
+
+    modal(name,`
+      <div class="jc-member-profile">
+        <img class="jc-member-avatar" src="${escapeHtml(photo)}" alt="">
+        <strong>${escapeHtml(name)}</strong>
+        <small>${escapeHtml(handle)}</small>
+        <p>${escapeHtml(bio)}</p>
+
+        <div class="jc-member-stats">
+          <span><b>${allMemberPosts.size}</b> Posts</span>
+          <span><b>${memberLikes}</b> Likes</span>
+        </div>
+
+        <button type="button" class="primary" id="jcMemberFollow">
+          ${following?'Following · Unfollow':'Follow'}
+        </button>
+
+        <h3>Posts</h3>
+        <div class="jc-member-posts">
+          ${postHtml||'<p class="empty">No public posts yet.</p>'}
+        </div>
+      </div>
+    `,'Close',()=>{});
+
     $('submitModal').style.display='none';
+
     $('jcMemberFollow')?.addEventListener('click',async()=>{
-      try{await jcToggleFollow({id:uid,name,displayName:name});const now=(await fb.getDoc(followRef)).exists();$('jcMemberFollow').textContent=now?'Following · Unfollow':'Follow';}
-      catch(err){alert('Follow status could not be updated: '+err.message);}
+      try{
+        await jcToggleFollow({id:uid,name,displayName:name});
+        const now=(await fb.getDoc(followRef)).exists();
+        $('jcMemberFollow').textContent=
+          now?'Following · Unfollow':'Follow';
+      }catch(err){
+        alert('Follow status could not be updated: '+err.message);
+      }
     });
-  }catch(error){console.error('Member profile could not be opened:',error);alert('Could not open this member profile: '+error.message);}
+
+  }catch(error){
+    console.error('Member profile could not be opened:',error);
+    alert('Could not load this member profile: '+error.message);
+  }
 }
+
 
 function renderPosts(target = 'feed', list = posts) {
   const container = $(target);
