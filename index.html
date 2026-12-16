@@ -8650,19 +8650,35 @@ function loadSDK() {
     if (!token || !url) throw new Error('The token service response is missing the LiveKit token or server URL. Check /api/livekit-token on Vercel.');
     return { token, url };
   }
-  function attachRemoteTrack(track, participant) {
-    if (track.kind === 'video' && participant) return attachGuestTile(track, participant);
-    const el = track.attach();
-    if (track.kind === 'video') {
-      el.autoplay = true; el.playsInline = true; el.style.cssText = 'width:100%;height:100%;object-fit:cover;background:#080808';
-      const old = $('jcLiveRemoteVideo'); if (old) old.remove();
-      el.id = 'jcLiveRemoteVideo'; stage.insertBefore(el, stage.firstChild);
-      const local = $('jcLiveFullVideo'); if (local) local.style.display = 'none';
-    } else {
-      el.autoplay = true; el.dataset.jcLiveAudio = '1'; el.style.display = 'none'; document.body.appendChild(el);
-    }
-    return el;
+  
+function attachRemoteTrack(track, participant) {
+  if (track.kind === 'video' && participant) {
+    if (lkRole === 'viewer') return attachViewerTrack(track, participant);
+    return attachGuestTile(track, participant);
   }
+
+  const el = track.attach();
+
+  if (track.kind === 'video') {
+    el.autoplay = true;
+    el.playsInline = true;
+    el.style.cssText = 'width:100%;height:100%;object-fit:cover;background:#080808';
+
+    const old = $('jcLiveRemoteVideo');
+    if (old) old.remove();
+
+    el.id = 'jcLiveRemoteVideo';
+    stage.insertBefore(el, stage.firstChild);
+  } else {
+    el.autoplay = true;
+    el.dataset.jcLiveAudio = '1';
+    el.style.display = 'none';
+    document.body.appendChild(el);
+  }
+
+  return el;
+}
+
   function restoreLocalVideo() {
   const local = $('jcLiveFullVideo');
 
