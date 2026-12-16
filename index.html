@@ -8651,12 +8651,39 @@ function loadSDK() {
     return { token, url };
   }
   
+
 function attachRemoteTrack(track, participant) {
   if (track.kind === 'video' && participant) {
-    if (lkRole === 'viewer') return attachViewerTrack(track, participant);
+    if (lkRole === 'viewer') {
+      return attachViewerTrack(track, participant);
+    }
     return attachGuestTile(track, participant);
   }
-  function attachViewerTrack(track, participant) {
+
+  const el = track.attach();
+
+  if (track.kind === 'video') {
+    el.autoplay = true;
+    el.playsInline = true;
+    el.style.cssText =
+      'width:100%;height:100%;object-fit:cover;background:#080808';
+
+    const old = $('jcLiveRemoteVideo');
+    if (old) old.remove();
+
+    el.id = 'jcLiveRemoteVideo';
+    stage.insertBefore(el, stage.firstChild);
+  } else {
+    el.autoplay = true;
+    el.dataset.jcLiveAudio = '1';
+    el.style.display = 'none';
+    document.body.appendChild(el);
+  }
+
+  return el;
+}
+
+function attachViewerTrack(track, participant) {
   if (track.kind !== 'video') {
     return attachRemoteTrack(track, participant);
   }
@@ -8708,27 +8735,6 @@ function updateViewerLayout() {
   }
 }
 
-  const el = track.attach();
-
-  if (track.kind === 'video') {
-    el.autoplay = true;
-    el.playsInline = true;
-    el.style.cssText = 'width:100%;height:100%;object-fit:cover;background:#080808';
-
-    const old = $('jcLiveRemoteVideo');
-    if (old) old.remove();
-
-    el.id = 'jcLiveRemoteVideo';
-    stage.insertBefore(el, stage.firstChild);
-  } else {
-    el.autoplay = true;
-    el.dataset.jcLiveAudio = '1';
-    el.style.display = 'none';
-    document.body.appendChild(el);
-  }
-
-  return el;
-}
 
   function restoreLocalVideo() {
   const local = $('jcLiveFullVideo');
