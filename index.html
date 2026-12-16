@@ -9258,12 +9258,27 @@ lkRoom.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
       if (role === 'guest' && videoPub?.track) attachGuestTile(videoPub.track,{identity:window.jcFirebase.auth.currentUser?.uid,name:window.jcFirebase.auth.currentUser?.displayName||'You'});
       if ($('jcLiveFullVideo')) $('jcLiveFullVideo').muted = true;
       const flipButton = $('jcLiveFlipCamera'); if (flipButton) flipButton.hidden = false;
-    } else {
-      const flipButton = $('jcLiveFlipCamera'); if (flipButton) flipButton.hidden = true;
-      if ($('jcLiveFullVideo')) $('jcLiveFullVideo').style.display = 'none';
-      stage.classList.add('jc-live-viewer-grid');
-      lkRoom.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => { if (pub.track && pub.isSubscribed) attachGuestTile(pub.track,p); }));
-    }
+
+} else {
+  const flipButton = $('jcLiveFlipCamera');
+  if (flipButton) flipButton.hidden = true;
+
+  stage.classList.remove(
+    'jc-live-viewer-grid',
+    'jc-live-balanced-grid'
+  );
+
+  lkRoom.remoteParticipants.forEach(participant => {
+    participant.trackPublications.forEach(publication => {
+      if (publication.track && publication.isSubscribed) {
+        attachViewerTrack(publication.track, participant);
+      }
+    });
+  });
+
+  updateViewerLayout();
+}
+
     updateViewerCount();
     configureGuestStage(role);
     watchComments(roomName);
