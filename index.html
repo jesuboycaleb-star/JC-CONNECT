@@ -16918,99 +16918,125 @@ body.jc-dark-mode .jc-members-search input{color:#fff}
 </script>
 
 <style id="jc-public-follow-list-brand">
-/* JC CONNECT branded Followers and Following list */
-#modal:has(.jc-follow-list) {
+/* JC CONNECT branded Followers and Following */
+#modal:has(#jcPublicFollowRows) {
   z-index: 12010 !important;
-  padding: 14px !important;
+  padding: 16px !important;
+  background: rgba(20,32,55,.38) !important;
+  backdrop-filter: blur(5px);
 }
 
-#modal:has(.jc-follow-list) .modalbox {
-  width: min(460px, calc(100vw - 28px)) !important;
-  max-height: 82dvh !important;
-  overflow: hidden !important;
-  border: 1px solid #e5ebfa !important;
-  border-radius: 22px !important;
-  padding: 20px 16px !important;
-  background: #fff !important;
-  box-shadow: 0 18px 55px rgba(30, 65, 150, .18) !important;
-}
-
-#modal:has(.jc-follow-list) .modalbox h2 {
-  color: #315fe9 !important;
-  font-size: 19px !important;
-  font-weight: 850 !important;
-  padding-bottom: 13px !important;
-  border-bottom: 1px solid #edf1fa !important;
-}
-
-.jc-follow-list {
+#modalContent:has(#jcPublicFollowRows) {
+  box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 10px !important;
-  width: 100% !important;
-  max-height: 65dvh !important;
-  overflow-y: auto !important;
-  padding: 5px 2px 12px !important;
-  box-sizing: border-box !important;
+  width: min(640px, calc(100vw - 32px)) !important;
+  height: min(78dvh, 1100px) !important;
+  max-height: 84dvh !important;
+  overflow: hidden !important;
+  padding: 30px 32px 24px !important;
+  border: 1px solid #e8edfb !important;
+  border-radius: 34px !important;
+  background: #fff !important;
+  box-shadow: 0 22px 70px rgba(23,52,115,.20) !important;
 }
 
-.jc-follow-person {
+#modalContent:has(#jcPublicFollowRows) > h2 {
+  color: #285ee8 !important;
+  font-size: 21px !important;
+  font-weight: 850 !important;
+  margin: 0 0 20px !important;
+}
+
+#jcPublicFollowRows {
   display: flex !important;
-  align-items: center !important;
-  gap: 13px !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  gap: 17px !important;
   width: 100% !important;
-  min-width: 0 !important;
-  min-height: 76px !important;
-  padding: 11px 13px !important;
-  border: 1px solid #e7edfa !important;
-  border-radius: 16px !important;
-  background: linear-gradient(110deg, #f5f8ff, #ffffff) !important;
-  color: #18212f !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 3px 2px 16px !important;
+}
+
+#jcPublicFollowRows .jc-follow-person {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 23px !important;
+  width: 100% !important;
+  min-height: 145px !important;
+  padding: 18px 24px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #e5eaf7 !important;
+  border-radius: 27px !important;
+  background: linear-gradient(110deg,#f7f9ff,#fff) !important;
+  box-shadow: 0 4px 13px rgba(44,83,170,.07) !important;
   text-align: left !important;
-  box-shadow: 0 3px 12px rgba(49, 95, 233, .06) !important;
 }
 
-.jc-follow-person:active {
-  background: #eaf0ff !important;
-  transform: scale(.99);
-}
-
-.jc-follow-person img {
-  display: block !important;
-  flex: 0 0 50px !important;
-  width: 50px !important;
-  height: 50px !important;
+#jcPublicFollowRows .jc-follow-person img {
+  flex: 0 0 94px !important;
+  width: 94px !important;
+  height: 94px !important;
+  border: 3px solid #e0e8ff !important;
   border-radius: 50% !important;
   object-fit: cover !important;
-  border: 2px solid #dce6ff !important;
-  background: #edf2ff !important;
+  background: #eef2ff !important;
 }
 
-.jc-follow-person span {
+#jcPublicFollowRows .jc-follow-person span {
   display: flex !important;
   flex: 1 !important;
   flex-direction: column !important;
+  gap: 9px !important;
   min-width: 0 !important;
-  gap: 5px !important;
 }
 
-.jc-follow-person strong {
-  display: block !important;
-  color: #18212f !important;
-  font-size: 14px !important;
-  font-weight: 800 !important;
+#jcPublicFollowRows .jc-follow-person strong {
+  color: #172033 !important;
+  font-size: 23px !important;
+  font-weight: 850 !important;
   overflow-wrap: anywhere !important;
 }
 
-.jc-follow-person small {
-  display: block !important;
-  color: #71809a !important;
-  font-size: 12px !important;
+#jcPublicFollowRows .jc-follow-person small {
+  color: #788398 !important;
+  font-size: 19px !important;
 }
 
-.jc-follow-list .empty {
-  padding: 35px 12px !important;
-  color: #71809a !important;
+#modalContent:has(#jcPublicFollowRows) .modalrow {
+  flex: 0 0 auto !important;
+  margin-top: 12px !important;
+}
+
+#modalContent:has(#jcPublicFollowRows) .cancel {
+  color: #315fe9 !important;
+  background: #edf2ff !important;
+  font-weight: 750 !important;
+}
+
+@media(max-width:600px) {
+  #modalContent:has(#jcPublicFollowRows) {
+    width: calc(100vw - 32px) !important;
+    height: min(78dvh,1100px) !important;
+    padding: 28px 22px 20px !important;
+    border-radius: 32px !important;
+  }
+  #jcPublicFollowRows { gap: 15px !important; }
+  #jcPublicFollowRows .jc-follow-person {
+    min-height: 130px !important;
+    gap: 17px !important;
+    padding: 15px 17px !important;
+    border-radius: 24px !important;
+  }
+  #jcPublicFollowRows .jc-follow-person img {
+    flex-basis: 82px !important;
+    width: 82px !important;
+    height: 82px !important;
+  }
+  #jcPublicFollowRows .jc-follow-person strong { font-size: 19px !important; }
+  #jcPublicFollowRows .jc-follow-person small { font-size: 16px !important; }
 }
 </style>
 </body>
