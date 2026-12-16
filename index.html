@@ -9140,11 +9140,21 @@ function attachLocalHostTile(track){
     const creds = await getLiveToken(roomName, role);
     lkRoom = new sdk.Room({ adaptiveStream: true, dynacast: true });
     lkRole = role; lkRoomName = roomName; setLiveExitRole(role);
-    lkRoom.on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
-  if(participant && (lkRole==='host'||lkRole==='viewer')) attachGuestTile(track,participant);
-  else attachRemoteTrack(track,participant);
-  if(lkRole==='host') setTimeout(watchConnectedGuests,250);
+    
+lkRoom.on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+  if (lkRole === 'viewer') {
+    attachViewerTrack(track, participant);
+  } else if (participant && lkRole === 'host') {
+    attachGuestTile(track, participant);
+  } else {
+    attachRemoteTrack(track, participant);
+  }
+
+  if (lkRole === 'host') {
+    setTimeout(watchConnectedGuests, 250);
+  }
 });
+
 
 lkRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
   track.detach().forEach(el => el.remove());
