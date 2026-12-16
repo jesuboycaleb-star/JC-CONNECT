@@ -3605,9 +3605,7 @@ function jcSyncPostLikeListeners(){
         const count=document.getElementById('jcVideoLikeCount');if(count)count.textContent=String(latest.likes);
         const button=document.getElementById('jcVideoLike');if(button)button.innerHTML=`${latest.liked?'♥':'♡'} <span>Like</span><small class="jc-video-count" id="jcVideoLikeCount">${latest.likes}</small>`;
       }
-      const ownLikes=posts.filter(p=>p.userId===user.uid).reduce((sum,p)=>sum+Number(p.likes||0),0);
-      const profileCount=document.getElementById('profileLikesCount');if(profileCount)profileCount.textContent=String(ownLikes);
-    },error=>console.warn('Realtime post likes unavailable for '+id+':',error));
+   },error=>console.warn('Realtime post likes unavailable for '+id+':',error));
     jcPostLikeRealtimeUnsubs.set(id,unsub);
   });
 }
