@@ -8656,6 +8656,57 @@ function attachRemoteTrack(track, participant) {
     if (lkRole === 'viewer') return attachViewerTrack(track, participant);
     return attachGuestTile(track, participant);
   }
+  function attachViewerTrack(track, participant) {
+  if (track.kind !== 'video') {
+    return attachRemoteTrack(track, participant);
+  }
+
+  let metadata = {};
+  try {
+    metadata = typeof participant.metadata === 'string'
+      ? JSON.parse(participant.metadata || '{}')
+      : (participant.metadata || {});
+  } catch (_) {}
+
+  if (metadata.role === 'host') {
+    const video = $('jcLiveFullVideo');
+    if (!video) return null;
+
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = true;
+    video.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;';
+
+    track.attach(video);
+    stage.classList.remove('jc-live-viewer-grid');
+    updateViewerLayout();
+    return video;
+  }
+
+  if (metadata.role === 'guest') {
+    const result = attachGuestTile(track, participant);
+    updateViewerLayout();
+    return result;
+  }
+
+  return null;
+}
+
+function updateViewerLayout() {
+  if (lkRole !== 'viewer') return;
+
+  const hasGuest = [...lkGuestTileNodes.values()]
+    .some(tile => tile.isConnected);
+
+  stage.classList.remove('jc-live-viewer-grid');
+
+  if (hasGuest) {
+    stage.classList.add('jc-live-balanced-grid');
+  } else {
+    stage.classList.remove('jc-live-balanced-grid');
+  }
+}
 
   const el = track.attach();
 
