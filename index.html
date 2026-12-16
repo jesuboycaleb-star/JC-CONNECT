@@ -10926,7 +10926,13 @@ card.disabled = false;
    host.querySelectorAll('[data-public-person]').forEach(button=>button.addEventListener('click',()=>{const person=people.find(x=>x.id===button.dataset.publicPerson);if(person){if(typeof window.closeModal==='function')window.closeModal();open(person.id);}}));
   }catch(error){console.error('Public member list could not load:',error);host.innerHTML='<p class="empty">This list could not be loaded. Check the member privacy and Firestore access rules.</p>';}
  }
- document.querySelectorAll('[data-public-follow-list]').forEach(button=>button.addEventListener('click',()=>openPublicFollowList(button.dataset.publicFollowList)));
+ screen.addEventListener('click',function(e){
+ const button=e.target.closest('[data-public-follow-list]');
+ if(!button||!screen.contains(button))return;
+ e.preventDefault();
+ e.stopPropagation();
+ openPublicFollowList(button.dataset.publicFollowList);
+},true);
  $('jcMemberProfileBack').onclick=close;
  $('jcMemberProfileFollow').onclick=async()=>{if(!activeMember||!activeMemberData)return;const b=$('jcMemberProfileFollow');b.disabled=true;try{await jcToggleFollow({id:activeMember,name:activeMemberData.name,displayName:activeMemberData.name});const fb=window.jcFirebase,u=jcCurrentUser();const now=(await fb.getDoc(fb.doc(fb.db,'User',u.uid,'following',activeMember))).exists();b.textContent=now?'Following':'Follow';b.classList.toggle('is-following',now);}catch(e){alert('Follow update failed: '+(e.message||e));}finally{b.disabled=false;}};
  $('jcMemberProfileMessage').onclick=async()=>{if(!activeMember||!activeMemberData)return;const fb=window.jcFirebase,u=jcCurrentUser();try{const ok=await jcStartChat({id:activeMember,name:activeMemberData.name,displayName:activeMemberData.name,photoURL:activeMemberData.photo});if(ok){close();nav('messagesPage');}}catch(e){alert('Could not open chat: '+(e.message||e));}};
