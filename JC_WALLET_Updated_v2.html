@@ -220,6 +220,25 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,5
  
 <script>
 "use strict";
+
+// Securely identify the JC CONNECT parent website or Android app.
+const JC_CONNECT_PARENT_ORIGIN = (() => {
+  const allowed = new Set([
+    "https://jc-connect.pages.dev",
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost"
+  ]);
+
+  try {
+    const origin = new URL(document.referrer).origin;
+    return allowed.has(origin)
+      ? origin
+      : "https://jc-connect.pages.dev";
+  } catch (_) {
+    return "https://jc-connect.pages.dev";
+  }
+})();
 // JC CONNECT branded notifications
 window.alert = function(message) {
   const text = String(message || 'Please try again.');
