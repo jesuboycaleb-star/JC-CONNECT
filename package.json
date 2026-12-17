@@ -1,15 +1,20 @@
-
 {
-  "name": "jc-connect",
+  "name": "jc-connect-mobile",
   "version": "1.0.0",
   "private": true,
-  "type": "commonjs",
-  "engines": {
-    "node": "22.x"
+  "description": "Capacitor mobile foundation for JC CONNECT",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:sync": "npm run prepare:web && cap sync",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios"
   },
   "dependencies": {
-    "ably": "^2.30.0",
-    "firebase-admin": "13.10.0",
-    "livekit-server-sdk": "^2.20.2"
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
   }
 }
