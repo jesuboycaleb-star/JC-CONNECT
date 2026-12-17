@@ -1,0 +1,81 @@
+
+name: Build JC CONNECT iOS Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'icons/**'
+      - 'mobile/**'
+      - '.github/workflows/build-ios-simulator.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare JC CONNECT member app
+        working-directory: mobile
+        run: npm run prepare:web
+
+      - name: Generate iOS project
+        working-directory: mobile
+        run: npx cap add ios
+
+      - name: Synchronize Capacitor
+        working-directory: mobile
+        run: npx cap sync ios
+
+      - name: Configure camera and microphone permissions
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          path = Path("mobile/ios/App/App/Info.plist")
+          with path.open("rb") as f:
+              data = plistlib.load(f)
+
+          data["NSCameraUsageDescription"] = "JC CONNECT uses the camera for video calls and livestreaming."
+          data["NSMicrophoneUsageDescription"] = "JC CONNECT uses the microphone for voice calls and livestreaming."
+
+          with path.open("wb") as f:
+              plistlib.dump(data, f)
+          PY
+
+      - name: Build iOS Simulator app
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: JC-CONNECT-iOS-Simulator-App
+          path: mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
