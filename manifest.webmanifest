@@ -1,9 +1,10 @@
+
 {
-  "start_url": "./app.html"
+  "id": "./app.html",
   "name": "JC CONNECT",
   "short_name": "JC CONNECT",
   "description": "Connect, share, chat and discover with JC CONNECT.",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
