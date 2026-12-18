@@ -1,0 +1,543 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // JC CONNECT LIVE GUEST INVITATIONS
+    match /liveSessions/{sessionId}/guestInvites/{guestId} {
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.hostId
+        && request.resource.data.guestId == guestId
+        && request.resource.data.status == 'invited';
+      allow read: if request.auth != null
+        && (request.auth.uid == resource.data.hostId
+            || request.auth.uid == resource.data.guestId);
+      allow update: if request.auth != null
+        && (
+          (
+            request.auth.uid == resource.data.guestId
+            && resource.data.status == 'invited'
+            && request.resource.data.status in ['accepted', 'declined']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+          )
+          ||
+          (
+            request.auth.uid == resource.data.hostId
+            && request.resource.data.status == 'revoked'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /{path=**}/guestInvites/{inviteId} {
+      allow read: if request.auth != null
+        && resource.data.guestId == request.auth.uid;
+    }
+
+    // VIEWER REQUEST TO JOIN A LIVESTREAM
+    match /liveSessions/{sessionId}/joinRequests/{requestId} {
+      allow create: if request.auth != null
+        && request.auth.uid == requestId
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.status == 'requested';
+      allow read: if request.auth != null
+        && (
+          request.auth.uid == requestId
+          || request.auth.uid == get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId
+        );
+      allow update: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId
+        && request.resource.data.status in ['approved', 'declined']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt']);
+      allow delete: if false;
+    }
+
+    // HOST CONTROLS GUEST REMOVAL
+    match /liveSessions/{sessionId}/guestControls/{guestId} {
+      allow read: if request.auth != null
+        && (request.auth.uid == guestId
+            || request.auth.uid == get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId);
+      allow create, update: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId
+        && request.resource.data.action == 'remove';
+      allow delete: if false;
+    }
+
+    // USER PROFILES
+    match /User/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+
+      match /following/{followingId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.uid == followingId;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+        allow update: if false;
+      }
+
+      match /followers/{followerId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == followerId
+          && request.resource.data.uid == request.auth.uid;
+        allow delete: if request.auth != null && request.auth.uid == followerId;
+        allow update: if false;
+      }
+
+      match /notifications/{notificationId} {
+        allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.resource.data.fromUid == request.auth.uid;
+      }
+
+      match /savedPosts/{postId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // CHAT SETTINGS: each member may manage only their own preferences.
+      match /chatSettings/{chatId} {
+        allow get, list: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['chatId', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['chatId', 'muted', 'theme', 'clearBefore', 'updatedAt'])
+          && request.resource.data.chatId == chatId
+          && request.resource.data.updatedAt is timestamp
+          && (!('muted' in request.resource.data) || request.resource.data.muted is bool)
+          && (!('theme' in request.resource.data)
+              || request.resource.data.theme in ['default', 'lavender', 'mint', 'midnight'])
+          && (!('clearBefore' in request.resource.data)
+              || request.resource.data.clearBefore is number);
+        allow delete: if false;
+      }
+
+      // BLOCK LIST: a member can create/update only their own block record.
+      match /blockedUsers/{blockedUid} {
+        allow get, list: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasAll([
+            'uid', 'displayName', 'blocked', 'blockedAt', 'updatedAt', 'chatId'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'uid', 'displayName', 'blocked', 'blockedAt', 'updatedAt', 'chatId'
+          ])
+          && request.resource.data.uid == blockedUid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 120
+          && request.resource.data.blocked is bool
+          && (request.resource.data.blockedAt == null || request.resource.data.blockedAt is timestamp)
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.chatId is string;
+        allow delete: if false;
+      }
+    }
+
+    // POSTS
+    match /post/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+
+      match /shares/{shareId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /saves/{memberId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == memberId
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if request.auth != null
+          && request.auth.uid == memberId
+          && resource.data.userId == request.auth.uid;
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.userId == request.auth.uid
+          && get(/databases/$(database)/documents/post/$(postId)).data.get('allowComments', true) == true;
+        allow update: if request.auth != null
+          && resource.data.userId == request.auth.uid
+          && get(/databases/$(database)/documents/post/$(postId)).data.get('allowComments', true) == true;
+        allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+
+        match /likes/{likerId} {
+          allow read: if request.auth != null;
+          allow create: if request.auth != null
+            && request.auth.uid == likerId
+            && request.resource.data.userId == request.auth.uid;
+          allow delete: if request.auth != null && request.auth.uid == likerId;
+          allow update: if false;
+        }
+
+        match /replies/{replyId} {
+          allow read: if request.auth != null;
+          allow create: if request.auth != null
+            && request.resource.data.userId == request.auth.uid
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 1000
+            && get(/databases/$(database)/documents/post/$(postId)).data.get('allowComments', true) == true;
+          allow update, delete: if false;
+        }
+      }
+
+      match /likes/{likerId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == likerId
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if request.auth != null && request.auth.uid == likerId;
+        allow update: if false;
+      }
+    }
+
+    // GENERAL COMMENTS
+    match /Comment/{commentId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+
+      match /likes/{likerId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == likerId
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if request.auth != null && request.auth.uid == likerId;
+        allow update: if false;
+      }
+
+      match /replies/{replyId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 1000;
+        allow update, delete: if false;
+      }
+    }
+
+    // PRIVATE AND GROUP CHATS
+    match /chats/{chatId} {
+      function chatExists() {
+        return exists(/databases/$(database)/documents/chats/$(chatId));
+      }
+      function isChatMember() {
+        return request.auth != null
+          && chatExists()
+          && get(/databases/$(database)/documents/chats/$(chatId)).data.members is list
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+      }
+
+      // Enforce blocks for one-to-one chats. Group chats retain their existing
+      // shared-room behavior; blocking a member does not remove them from a group.
+      function senderIsNotBlockedByDirectPeer() {
+        let memberIds = get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        let peerUid = memberIds[0] == request.auth.uid ? memberIds[1] : memberIds[0];
+        let blockPath = /databases/$(database)/documents/User/$(peerUid)/blockedUsers/$(request.auth.uid);
+        return memberIds.size() != 2
+          || !exists(blockPath)
+          || get(blockPath).data.get('blocked', false) != true;
+      }
+
+      allow get: if request.auth != null
+        && (
+          !chatExists()
+          || (
+            resource.data.members is list
+            && request.auth.uid in resource.data.members
+          )
+        );
+      allow list: if request.auth != null
+        && resource.data.members is list
+        && request.auth.uid in resource.data.members;
+      allow create: if request.auth != null
+        && request.resource.data.members is list
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= 100
+        && request.auth.uid in request.resource.data.members;
+      allow update: if isChatMember()
+        && request.resource.data.members == resource.data.members
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'disappearingAfterSeconds', 'disappearingUpdatedBy', 'disappearingUpdatedAt'
+          ])
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'disappearingAfterSeconds', 'disappearingUpdatedBy', 'disappearingUpdatedAt'
+            ])
+            && request.resource.data.disappearingAfterSeconds in [0, 3600, 86400, 604800]
+            && (!('disappearingUpdatedBy' in request.resource.data)
+                || request.resource.data.disappearingUpdatedBy == request.auth.uid)
+            && (!('disappearingUpdatedAt' in request.resource.data)
+                || request.resource.data.disappearingUpdatedAt is timestamp)
+          )
+        );
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isChatMember();
+        allow create: if isChatMember()
+          && senderIsNotBlockedByDirectPeer()
+          && request.resource.data.senderId == request.auth.uid
+          && (
+            !('text' in request.resource.data)
+            || (request.resource.data.text is string && request.resource.data.text.size() <= 5000)
+          )
+          && (
+            !('expiresAt' in request.resource.data)
+            || request.resource.data.expiresAt is timestamp
+          );
+        allow update, delete: if isChatMember() && resource.data.senderId == request.auth.uid;
+      }
+
+      match /calls/{callId} {
+        function callExists() {
+          return exists(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId));
+        }
+        function isCallParticipant() {
+          return isChatMember()
+            && callExists()
+            && (
+              request.auth.uid == get(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId)).data.callerId
+              || request.auth.uid == get(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId)).data.calleeId
+            );
+        }
+
+        allow get, list: if isChatMember();
+        allow create: if isChatMember()
+          && request.resource.data.callerId == request.auth.uid
+          && request.resource.data.calleeId is string
+          && request.resource.data.calleeId in get(/databases/$(database)/documents/chats/$(chatId)).data.members
+          && request.resource.data.calleeId != request.auth.uid;
+        allow update: if isCallParticipant()
+          && request.resource.data.callerId == resource.data.callerId
+          && request.resource.data.calleeId == resource.data.calleeId;
+        allow delete: if false;
+
+        match /offerCandidates/{candidateId} {
+          allow read: if isCallParticipant();
+          allow create: if isCallParticipant()
+            && request.auth.uid == get(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId)).data.callerId;
+          allow update, delete: if false;
+        }
+
+        match /answerCandidates/{candidateId} {
+          allow read: if isCallParticipant();
+          allow create: if isCallParticipant()
+            && request.auth.uid == get(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId)).data.calleeId;
+          allow update, delete: if false;
+        }
+      }
+    }
+
+    // GROUPS
+    match /groups/{groupId} {
+      allow read: if request.auth != null
+        && resource.data.memberIds is list
+        && request.auth.uid in resource.data.memberIds;
+      allow create: if request.auth != null
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberIds is list
+        && request.auth.uid in request.resource.data.memberIds;
+      allow update: if request.auth != null
+        && resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // LIVE SESSIONS
+    match /liveSessions/{sessionId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.roomName == sessionId
+        && request.resource.data.status == 'starting';
+      allow update: if request.auth != null
+        && resource.data.hostId == request.auth.uid
+        && request.resource.data.hostId == resource.data.hostId
+        && request.resource.data.roomName == resource.data.roomName;
+      allow delete: if false;
+
+      match /guestInvites/{guestId} {
+        allow read: if request.auth != null
+          && (
+            request.auth.uid == guestId
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          );
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.status == 'live'
+          && guestId != request.auth.uid
+          && request.resource.data.keys().hasAll(['hostId', 'guestId', 'status', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['hostId', 'guestId', 'status', 'createdAt', 'updatedAt'])
+          && request.resource.data.hostId == request.auth.uid
+          && request.resource.data.guestId == guestId
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && request.resource.data.hostId == resource.data.hostId
+          && request.resource.data.guestId == resource.data.guestId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && (
+            (
+              request.auth.uid == guestId
+              && resource.data.status == 'pending'
+              && request.resource.data.status in ['accepted', 'declined']
+            )
+            ||
+            (
+              request.auth.uid == resource.data.hostId
+              && request.resource.data.status == 'revoked'
+              && resource.data.status in ['pending', 'accepted']
+            )
+          );
+        allow delete: if false;
+      }
+
+      match /joinRequests/{requestId} {
+        allow read: if request.auth != null
+          && (
+            request.auth.uid == requestId
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          );
+        allow create: if request.auth != null
+          && request.auth.uid == requestId
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.status == 'live'
+          && request.resource.data.requesterId == request.auth.uid
+          && request.resource.data.status == 'requested';
+        allow update: if request.auth != null
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          && request.resource.data.requesterId == resource.data.requesterId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['approved', 'declined'];
+        allow delete: if false;
+      }
+
+      match /guestControls/{guestId} {
+        allow read: if request.auth != null
+          && (
+            request.auth.uid == guestId
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          );
+        allow create, update: if request.auth != null
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.hostId == request.auth.uid
+          && request.resource.data.action == 'remove';
+        allow delete: if false;
+      }
+
+      // LIVE GIFT EFFECTS: viewers may read; only trusted backend may write.
+      match /gifts/{giftId} {
+        allow read: if request.auth != null;
+        allow create, update, delete: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.status == 'live'
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 250;
+        allow update, delete: if false;
+      }
+
+      match /reactions/{reactionId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.status == 'live'
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // JC AI PRIVATE CONVERSATIONS
+    match /jcAiUsers/{userId}/conversations/{conversationId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      match /messages/{messageId} {
+        allow read, create, delete: if request.auth != null && request.auth.uid == userId;
+        allow update: if false;
+      }
+    }
+
+    // JC WALLET
+    match /wallets/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update, delete: if false;
+      match /transactions/{transactionId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create, update, delete: if false;
+      }
+    }
+
+    // JC CONNECT STORIES
+    match /stories/{storyId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.mediaPath is string
+        && request.resource.data.mediaType is string;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+
+    // VIDEO AND CHAT-MEMBER REPORTS. Existing video-report schema is preserved.
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && (
+          (
+            request.resource.data.keys().hasAll([
+              'type', 'postId', 'postOwnerId', 'reporterId', 'reason', 'status', 'createdAt'
+            ])
+            && request.resource.data.keys().hasOnly([
+              'type', 'postId', 'postOwnerId', 'reporterId', 'reason', 'status', 'createdAt'
+            ])
+            && request.resource.data.reporterId == request.auth.uid
+            && request.resource.data.type == 'video'
+            && request.resource.data.reason is string
+            && request.resource.data.reason.size() > 0
+            && request.resource.data.reason.size() <= 500
+            && request.resource.data.status == 'pending'
+          )
+          ||
+          (
+            request.resource.data.keys().hasAll([
+              'type', 'reporterId', 'reportedUserId', 'chatId', 'reason', 'status', 'createdAt'
+            ])
+            && request.resource.data.keys().hasOnly([
+              'type', 'reporterId', 'reportedUserId', 'chatId', 'reason', 'status', 'createdAt'
+            ])
+            && request.resource.data.type in ['chat_member', 'chat_member_report']
+            && request.resource.data.reporterId == request.auth.uid
+            && request.resource.data.reportedUserId is string
+            && request.resource.data.reportedUserId != request.auth.uid
+            && request.resource.data.chatId is string
+            && exists(/databases/$(database)/documents/chats/$(request.resource.data.chatId))
+            && get(/databases/$(database)/documents/chats/$(request.resource.data.chatId)).data.members is list
+            && request.auth.uid in get(/databases/$(database)/documents/chats/$(request.resource.data.chatId)).data.members
+            && request.resource.data.reportedUserId in get(/databases/$(database)/documents/chats/$(request.resource.data.chatId)).data.members
+            && request.resource.data.reason is string
+            && request.resource.data.reason.size() > 0
+            && request.resource.data.reason.size() <= 1500
+            && request.resource.data.status == 'pending'
+            && request.resource.data.createdAt is timestamp
+          )
+        );
+      allow read, update, delete: if false;
+    }
+
+    // DENY EVERYTHING ELSE
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
