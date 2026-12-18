@@ -4,11 +4,10 @@ name: Build JC CONNECT Android APK
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - 'app.html'
-      - 'manifest.webmanifest'
-      - 'sw.js'
-      - 'icons/**'
       - 'mobile/**'
       - '.github/workflows/build-android.yml'
 
@@ -16,39 +15,46 @@ permissions:
   contents: read
 
 jobs:
-  build-android:
+  build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Install mobile dependencies
+      - name: Install dependencies
         working-directory: mobile
-        run: npm install --no-audit --no-fund
+        run: npm install
 
-      - name: Prepare member app
+      - name: Prepare JC CONNECT web app
         working-directory: mobile
         run: npm run prepare:web
 
-      - name: Generate Android project
+      - name: Add Android platform
         working-directory: mobile
         run: npx cap add android
 
-      - name: Synchronize Capacitor
+      - name: Sync Capacitor
         working-directory: mobile
         run: npx cap sync android
+
+      - name: Configure AdMob Android App ID
+        working-directory: mobile
+        run: npm run configure:android-admob
 
       - name: Build debug APK
         working-directory: mobile/android
@@ -56,11 +62,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload JC CONNECT APK
         uses: actions/upload-artifact@v4
         with:
           name: JC-CONNECT-Android-APK
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
