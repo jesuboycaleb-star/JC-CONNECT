@@ -32,13 +32,30 @@
   
 <meta property="og:site_name" content="JC CONNECT">
 
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "JC CONNECT",
-  "alternateName": "JC CONNECT — Connect Your World",
-  "url": "https://jc-connect.pages.dev/"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://jc-connect.pages.dev/#organization",
+      "name": "JC CONNECT",
+      "url": "https://jc-connect.pages.dev/",
+      "description": "JC CONNECT is a social networking platform where people connect, share photos and videos, discover creators, chat and build meaningful communities."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://jc-connect.pages.dev/#website",
+      "name": "JC CONNECT",
+      "alternateName": "JC CONNECT — Connect Your World",
+      "url": "https://jc-connect.pages.dev/",
+      "publisher": {
+        "@id": "https://jc-connect.pages.dev/#organization"
+      },
+      "inLanguage": "en"
+    }
+  ]
 }
 </script>
   
