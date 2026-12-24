@@ -18677,6 +18677,55 @@ body.jc-dark-mode #jcConversationSettingsMenu{background:#172235;color:#f1f5fb;b
  new MutationObserver(sync).observe(page,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
  sync();
 })();
+
+/* 1. Force the main live video wrapper into a balanced 50/50 split */
+[class*="live-grid"],
+[class*="live-stage"],
+[class*="co-host"],
+[class*="guest-grid"],
+[id*="liveVideo"],
+.live-videos {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: 1fr !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 58vh !important; /* Keeps both videos equal height above the chat bar */
+  gap: 6px !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. If only 1 video is active (no guest yet), let the host take full width */
+[class*="live-grid"]:has(> :only-child),
+[class*="live-stage"]:has(> :only-child),
+.live-videos:has(> :only-child) {
+  grid-template-columns: 1fr !important;
+}
+
+/* 3. Make both the Host and Guest video cards identical in size */
+[class*="live-grid"] > div,
+[class*="live-stage"] > div,
+.live-videos > div {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: #0d1117 !important;
+}
+
+/* 4. Prevent camera feeds from stretching or leaving black bars */
+[class*="live-grid"] video,
+[class*="live-stage"] video,
+.live-videos video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  }
 </script>
 </body>
 </html>
