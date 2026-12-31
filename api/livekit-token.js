@@ -22,7 +22,7 @@ function applyCors(req, res) {
 }
 
 function getFirebaseAdmin() {
-  if (admin.apps.length) return admin;
+  if (admin.apps?.length) return admin;
 
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is missing.');
