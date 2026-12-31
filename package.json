@@ -1,3 +1,4 @@
+
 {
   "name": "jc-connect-mobile",
   "version": "1.0.0",
@@ -12,7 +13,9 @@
   "dependencies": {
     "@capacitor/core": "^8.0.0",
     "@capacitor/android": "^8.0.0",
-    "@capacitor/ios": "^8.0.0"
+    "@capacitor/ios": "^8.0.0",
+    "firebase-admin": "^14.7.0",
+    "livekit-server-sdk": "^2.21.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.0.0"
